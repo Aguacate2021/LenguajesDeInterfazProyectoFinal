@@ -11,22 +11,27 @@
         <form method="post" enctype="multipart/form-data" novalidate>
             {% csrf_token %}
             {% for field in form %}
-                {% if field.is_hidden %}
-                    {{ field }}
+                {% if field.name == 'is_public' %}
+                    <div class="form-group" style="background:var(--gray-dark); border:1px solid var(--gray-line); padding:1.2rem; border-radius:var(--radius); margin-top:1.5rem;">
+                        <label class="form-check-label" style="cursor:pointer;">
+                            {{ field }}
+                            <span>
+                                <strong style="color:var(--bone); display:block; margin-bottom:.2rem;">{{ field.label }}</strong>
+                                <span style="color:var(--muted); font-size:.85rem;">{{ field.help_text }}</span>
+                            </span>
+                        </label>
+                        {% if field.errors %}<div class="form-errors">{{ field.errors|striptags }}</div>{% endif %}
+                    </div>
                 {% else %}
-                <div class="form-group">
-                    <label for="{{ field.id_for_label }}">{{ field.label }}</label>
-                    {% if field.field.widget.input_type == 'checkbox' %}
-                        <label class="form-check-label">{{ field }} {{ field.help_text|default:"" }}</label>
-                    {% else %}
+                    <div class="form-group">
+                        <label for="{{ field.id_for_label }}">{{ field.label }}</label>
                         {{ field }}
-                    {% endif %}
-                    {% if field.errors %}<div class="form-errors">{{ field.errors|striptags }}</div>{% endif %}
-                </div>
+                        {% if field.errors %}<div class="form-errors">{{ field.errors|striptags }}</div>{% endif %}
+                    </div>
                 {% endif %}
             {% endfor %}
 
-            <div style="display:flex; gap:1rem;">
+            <div style="display:flex; gap:1rem; margin-top:1.5rem;">
                 <button type="submit" class="btn btn-primary">Subir</button>
                 <a href="{% url 'gallery:public' %}" class="btn btn-outline">Cancelar</a>
             </div>

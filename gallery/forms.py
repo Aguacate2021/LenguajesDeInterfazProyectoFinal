@@ -9,9 +9,15 @@ class GalleryImageForm(forms.ModelForm):
         widgets = {
             'description': forms.Textarea(attrs={'rows': 3}),
         }
+        labels = {
+            'is_public': '¿Hacer pública esta imagen?',
+        }
+        help_texts = {
+            'is_public': 'Si la marcas, será visible para todos. Si no, solo para motociclistas aprobados y admin.',
+        }
 
     def __init__(self, *args, **kwargs):
-        # bikers no pueden controlar is_public - los admin sí
+        # Ya no se filtra por rol: tanto bikers como admin eligen.
         self.user = kwargs.pop('user', None)
         super().__init__(*args, **kwargs)
         for n, f in self.fields.items():
@@ -21,7 +27,3 @@ class GalleryImageForm(forms.ModelForm):
                 f.widget.attrs.setdefault('class', 'form-check')
             else:
                 f.widget.attrs.setdefault('class', 'form-control')
-        if self.user and not self.user.is_admin_role:
-            # bikers solo suben a galería privada (interna)
-            self.fields['is_public'].initial = False
-            self.fields['is_public'].widget = forms.HiddenInput()

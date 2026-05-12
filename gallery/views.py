@@ -40,10 +40,9 @@ def image_upload(request):
         if form.is_valid():
             img = form.save(commit=False)
             img.uploaded_by = request.user
-            if not request.user.is_admin_role:
-                img.is_public = False
             img.save()
-            messages.success(request, 'Imagen subida.')
+            destino = 'pública' if img.is_public else 'privada'
+            messages.success(request, f'Imagen subida a galería {destino}.')
             return redirect('gallery:image_detail', pk=img.pk)
     else:
         form = GalleryImageForm(user=request.user)
