@@ -1,0 +1,119 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Dashboard Biker · {{ user.username }}{% endblock %}
+
+{% block content %}
+<section class="dashboard">
+    <div class="container">
+
+        <div class="dashboard-header">
+            <div class="dashboard-greeting">— PANEL DE MOTOCICLISTA —</div>
+            <div class="dashboard-user">
+                {% if user.profile_image %}
+                    <img src="{{ user.profile_image.url }}" alt="" class="dashboard-avatar">
+                {% else %}
+                    <div class="dashboard-avatar-placeholder">{{ user.username|first|upper }}</div>
+                {% endif %}
+                <div>
+                    <h1 style="margin-bottom:.4rem;">
+                        Bienvenido de vuelta,<br>
+                        <span style="color:var(--red);">{{ user.first_name|default:user.username }}</span>
+                    </h1>
+                    <span class="badge {{ user.get_role_display_badge }}">{{ user.get_role_display }}</span>
+                    {% if user.motorcycle %}
+                        <span style="font-family:var(--font-mono); font-size:.8rem; color:var(--muted); margin-left:1rem; letter-spacing:.2em; text-transform:uppercase;">
+                            🏍 {{ user.motorcycle }}
+                        </span>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <div class="dashboard-stats">
+            <div class="dashstat">
+                <div class="num">{{ upcoming_events|length }}</div>
+                <div class="label">Próximas rodadas</div>
+            </div>
+            <div class="dashstat">
+                <div class="num">{{ user.years_in_club }}</div>
+                <div class="label">Años en el club</div>
+            </div>
+            <div class="dashstat">
+                <div class="num">{{ user.events_participating.count }}</div>
+                <div class="label">Eventos confirmados</div>
+            </div>
+            <div class="dashstat">
+                <div class="num">{{ user.gallery_uploads.count }}</div>
+                <div class="label">Fotos subidas</div>
+            </div>
+        </div>
+
+        <div class="grid grid-2" style="gap:2rem; align-items:start;">
+            <div>
+                <div class="flex-between mb-2">
+                    <h2 class="section-title" style="margin-bottom:0;">Próximas Rodadas</h2>
+                    <a href="{% url 'events:list' %}" class="btn btn-ghost">Ver todas →</a>
+                </div>
+                {% if upcoming_events %}
+                    {% for e in upcoming_events %}
+                        <a href="{% url 'events:detail' e.pk %}" class="card" style="display:block; padding:1.2rem; color:inherit; margin-bottom:1rem;">
+                            <div class="flex-between" style="margin-bottom:.5rem;">
+                                <div class="card-meta" style="margin:0;">{{ e.date|date:"d M Y · H:i" }}</div>
+                                {% if not e.is_public %}
+                                    <span class="badge badge-biker">PRIVADO</span>
+                                {% endif %}
+                            </div>
+                            <h3 class="card-title" style="font-size:1.2rem;">{{ e.title }}</h3>
+                            <div style="color:var(--muted); font-size:.85rem;">📍 {{ e.location }} · 👥 {{ e.participants_count }} confirmados</div>
+                        </a>
+                    {% endfor %}
+                {% else %}
+                    <div class="empty-state"><div class="icon">🏍</div>No hay rodadas en agenda.</div>
+                {% endif %}
+            </div>
+
+            <div>
+                <h2 class="section-title">Galería Interna</h2>
+                {% if private_gallery %}
+                    <div class="gallery-grid" style="grid-auto-rows:160px; grid-template-columns:repeat(3, 1fr);">
+                        {% for img in private_gallery %}
+                            <a href="{% url 'gallery:image_detail' img.pk %}" class="gallery-item">
+                                <img src="{{ img.image.url }}" alt="{{ img.title }}">
+                            </a>
+                        {% endfor %}
+                    </div>
+                    <div style="margin-top:1.5rem; display:flex; gap:1rem; flex-wrap:wrap;">
+                        <a href="{% url 'gallery:private' %}" class="btn btn-outline btn-sm">Ver toda la galería privada</a>
+                        <a href="{% url 'gallery:upload' %}" class="btn btn-primary btn-sm">Subir imagen</a>
+                    </div>
+                {% else %}
+                    <div class="empty-state">
+                        <div class="icon">📸</div>
+                        Sé el primero en subir contenido exclusivo.
+                        <div style="margin-top:1rem;">
+                            <a href="{% url 'gallery:upload' %}" class="btn btn-primary btn-sm">Subir imagen</a>
+                        </div>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <div style="margin-top:3rem; padding:2rem; background:var(--gray-dark); border:1px solid var(--gray-line); border-radius:var(--radius);">
+            <div class="flex-between">
+                <div>
+                    <div class="hero-slogan" style="margin-bottom:.5rem;">— ACCESO EXCLUSIVO —</div>
+                    <h3>Eres parte de la hermandad</h3>
+                    <p style="color:var(--muted); font-size:.95rem; margin:0;">
+                        Tienes acceso a eventos privados, rutas internas y galería exclusiva.
+                    </p>
+                </div>
+                <div style="display:flex; gap:.8rem; flex-wrap:wrap;">
+                    <a href="{% url 'users:profile_edit' %}" class="btn btn-outline btn-sm">Editar perfil</a>
+                    <a href="{% url 'gallery:private' %}" class="btn btn-outline btn-sm">Galería privada</a>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</section>
+{% endblock %}

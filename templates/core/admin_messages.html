@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+{% block title %}Mensajes · Admin{% endblock %}
+
+{% block content %}
+<section class="dashboard">
+    <div class="container">
+        <div class="dashboard-header">
+            <div class="dashboard-greeting">— BANDEJA DE ENTRADA —</div>
+            <h1>Mensajes de Contacto</h1>
+        </div>
+
+        {% if msgs %}
+        <div class="table-wrap">
+            <table class="table">
+                <thead>
+                    <tr><th>Fecha</th><th>Nombre</th><th>Correo</th><th>Mensaje</th><th>Estado</th></tr>
+                </thead>
+                <tbody>
+                {% for m in msgs %}
+                    <tr>
+                        <td style="white-space:nowrap; color:var(--muted); font-family:var(--font-mono); font-size:.82rem;">
+                            {{ m.created_at|date:"d/m/Y H:i" }}
+                        </td>
+                        <td>{{ m.name }}</td>
+                        <td><a href="mailto:{{ m.email }}">{{ m.email }}</a></td>
+                        <td style="max-width:400px;">{{ m.message|truncatewords:18 }}</td>
+                        <td>
+                            {% if m.read %}
+                                <span class="badge badge-user">Leído</span>
+                            {% else %}
+                                <span class="badge badge-pending">Nuevo</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+            <div class="empty-state"><div class="icon">✉</div>No hay mensajes en la bandeja.</div>
+        {% endif %}
+
+        <div style="margin-top:2rem;">
+            <a href="{% url 'core:dashboard' %}" class="btn btn-ghost">← Volver al Dashboard</a>
+        </div>
+    </div>
+</section>
+{% endblock %}

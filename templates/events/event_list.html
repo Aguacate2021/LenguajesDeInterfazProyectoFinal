@@ -1,0 +1,64 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Eventos · RPR MC{% endblock %}
+
+{% block content %}
+<section class="profile-hero">
+    <div class="container">
+        <div class="flex-between">
+            <div>
+                <div class="hero-slogan">— AGENDA DE RODADAS —</div>
+                <h1>Eventos del Club</h1>
+                <p style="max-width:600px;">Rodadas, reuniones y eventos exclusivos de los Raiders.</p>
+            </div>
+            {% if user.is_admin_role %}
+                <a href="{% url 'events:create' %}" class="btn btn-primary">+ Nuevo Evento</a>
+            {% endif %}
+        </div>
+    </div>
+</section>
+
+<section class="section">
+    <div class="container">
+        {% if events %}
+        <div class="grid grid-3">
+            {% for e in events %}
+            <a href="{% url 'events:detail' e.pk %}" style="color:inherit;">
+                <article class="card">
+                    <div class="card-img-wrap">
+                        {% if e.image %}
+                            <img src="{{ e.image.url }}" alt="{{ e.title }}" class="card-img">
+                        {% else %}
+                            <img src="{% static 'img/placeholder.svg' %}" alt="" class="card-img">
+                        {% endif %}
+                    </div>
+                    <div class="card-body">
+                        <div class="flex-between" style="margin-bottom:.5rem;">
+                            <div class="card-meta" style="margin:0;">{{ e.date|date:"d M Y · H:i" }}</div>
+                            {% if e.is_past %}
+                                <span class="badge badge-user">Pasado</span>
+                            {% elif not e.is_public %}
+                                <span class="badge badge-biker">Privado</span>
+                            {% endif %}
+                        </div>
+                        <h3 class="card-title">{{ e.title }}</h3>
+                        <p class="card-text">{{ e.description|truncatewords:18 }}</p>
+                        <div style="color:var(--muted); font-size:.85rem; display:flex; justify-content:space-between;">
+                            <span>📍 {{ e.location }}</span>
+                            <span>👥 {{ e.participants_count }}</span>
+                        </div>
+                    </div>
+                </article>
+            </a>
+            {% endfor %}
+        </div>
+        {% else %}
+            <div class="empty-state">
+                <div class="icon">🏍</div>
+                <h3>Sin eventos por ahora</h3>
+                <p>Vuelve pronto, las rodadas no esperan.</p>
+            </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

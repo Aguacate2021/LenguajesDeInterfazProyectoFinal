@@ -1,0 +1,54 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Miembros · RPR MC{% endblock %}
+
+{% block content %}
+<section class="profile-hero">
+    <div class="container">
+        <div>
+            <div class="hero-slogan">— LA HERMANDAD —</div>
+            <h1>Nuestros <span style="color:var(--red); font-style:italic;">Miembros</span></h1>
+            <p style="max-width:600px;">Los hombres y mujeres detrás de las ruedas. La carretera nos une, el respeto nos define.</p>
+        </div>
+    </div>
+</section>
+
+<section class="section">
+    <div class="container">
+        {% if members %}
+        <div class="grid grid-4">
+            {% for m in members %}
+            <a href="{% url 'members:detail' m.pk %}" class="member-card" style="color:inherit;">
+                {% if m.profile_image %}
+                    <img src="{{ m.profile_image.url }}" alt="{{ m.username }}" class="member-photo">
+                {% else %}
+                    <div class="member-photo-placeholder">{{ m.username|first|upper }}</div>
+                {% endif %}
+                <div class="member-body">
+                    <h3 class="member-name">
+                        {% if m.first_name or m.last_name %}{{ m.first_name }} {{ m.last_name }}{% else %}{{ m.username }}{% endif %}
+                    </h3>
+                    <div class="member-nickname">@{{ m.username }}</div>
+                    <div class="member-meta">
+                        {% if m.motorcycle %}{{ m.motorcycle }}<br>{% endif %}
+                        {% if m.city %}<span style="color:var(--red);">{{ m.city }}</span>{% endif %}
+                    </div>
+                    <div style="margin-top:.8rem; padding-top:.8rem; border-top:1px solid var(--gray-line); font-family:var(--font-mono); font-size:.7rem; letter-spacing:.2em; text-transform:uppercase; color:var(--muted);">
+                        {{ m.years_in_club }} año{{ m.years_in_club|pluralize:"s" }} en el club
+                    </div>
+                </div>
+            </a>
+            {% endfor %}
+        </div>
+        {% else %}
+            <div class="empty-state">
+                <div class="icon">🏍</div>
+                Aún no hay miembros oficiales.
+                <p style="margin-top:1rem; color:var(--muted);">
+                    Los miembros aparecerán aquí cuando un administrador apruebe sus inscripciones.
+                </p>
+            </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

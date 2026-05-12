@@ -1,0 +1,90 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Historia · Rocky Point Raiders MC{% endblock %}
+
+{% block content %}
+<section class="profile-hero">
+    <div class="container">
+        <div class="hero-slogan">— LA CRÓNICA —</div>
+        <h1>Nuestra Historia</h1>
+        <p style="max-width:700px; font-size:1.1rem;">
+            Más de una década forjando hermandad sobre el asfalto.
+            Esta es la historia de los Rocky Point Raiders.
+        </p>
+    </div>
+</section>
+
+<section class="section">
+    <div class="container">
+        <div class="timeline">
+            {% if blocks %}
+                {% for b in blocks %}
+                <div class="timeline-item">
+                    <h3>{{ b.title }}</h3>
+                    <p>{{ b.content|linebreaks }}</p>
+                    {% if b.image %}
+                        <img src="{{ b.image.url }}" alt="{{ b.title }}">
+                    {% endif %}
+                </div>
+                {% endfor %}
+            {% else %}
+                <!-- Contenido por defecto si no hay bloques -->
+                <div class="timeline-item">
+                    <h3>2010 · Fundación</h3>
+                    <p>
+                        En una noche calurosa de octubre, un grupo de seis motociclistas se reunieron
+                        en Puerto Peñasco con una idea simple: crear un club donde la lealtad y
+                        el respeto valieran más que el modelo de la motocicleta.
+                        Esa noche nacieron los Rocky Point Raiders.
+                    </p>
+                </div>
+
+                <div class="timeline-item">
+                    <h3>Filosofía Biker</h3>
+                    <p>
+                        Creemos en la libertad sin compromisos, en la palabra dada, y en cuidar
+                        las espaldas del hermano que va a tu lado. La motocicleta no es solo un
+                        vehículo: es una forma de entender la vida.
+                    </p>
+                </div>
+
+                <div class="timeline-item">
+                    <h3>Rutas que nos forjaron</h3>
+                    <p>
+                        Hemos cruzado el desierto sonorense, conquistado la Sierra Madre Occidental,
+                        rodado hasta Baja California y dejado huella en cientos de pueblos.
+                        Cada kilómetro es una historia que se cuenta en torno al fuego.
+                    </p>
+                </div>
+
+                <div class="timeline-item">
+                    <h3>Valores del Club</h3>
+                    <p>
+                        <strong>Lealtad</strong> — primero el hermano, siempre.<br>
+                        <strong>Respeto</strong> — para el club, para la carretera, para el motor.<br>
+                        <strong>Libertad</strong> — porque sin ella nada de esto tiene sentido.<br>
+                        <strong>Honor</strong> — la palabra de un raider vale más que un contrato.
+                    </p>
+                </div>
+
+                <div class="timeline-item">
+                    <h3>Hermandad</h3>
+                    <p>
+                        No somos amigos que ruedan juntos. Somos hermanos.
+                        El día que entras a este club entiendes que las palabras "uno para todos"
+                        no son una frase: son una forma de vivir.
+                    </p>
+                </div>
+            {% endif %}
+        </div>
+
+        <div style="text-align:center; margin-top:4rem; padding-top:3rem; border-top:1px solid var(--gray-line);">
+            <div class="hero-slogan">— EL CAMINO CONTINÚA —</div>
+            <h2 style="margin-top:1rem;">¿Listo para escribir tu capítulo?</h2>
+            {% if not user.is_authenticated %}
+            <a href="{% url 'users:register' %}" class="btn btn-primary mt-2">Unirse al Club</a>
+            {% endif %}
+        </div>
+    </div>
+</section>
+{% endblock %}

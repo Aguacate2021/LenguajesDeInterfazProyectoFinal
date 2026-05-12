@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Unirse · RPR MC{% endblock %}
+
+{% block content %}
+<section class="auth-page">
+    <div class="form-container wide">
+        <img src="{% static 'img/logo.svg' %}" alt="RPR" class="auth-logo">
+        <h2 class="form-title">Únete al Club</h2>
+        <div class="form-subtitle">— Comienza tu camino —</div>
+
+        <form method="post" novalidate>
+            {% csrf_token %}
+            {% if form.non_field_errors %}
+                <div class="alert alert-error" style="position:relative; margin-bottom:1rem;">
+                    {{ form.non_field_errors|striptags }}
+                </div>
+            {% endif %}
+
+            <div class="grid" style="grid-template-columns:1fr 1fr; gap:1.2rem;">
+                {% for field in form %}
+                <div class="form-group" {% if field.name == 'password1' or field.name == 'password2' %}style="grid-column: span 1;"{% endif %}>
+                    <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                    {{ field }}
+                    {% if field.help_text %}<div class="form-help">{{ field.help_text|safe }}</div>{% endif %}
+                    {% if field.errors %}<div class="form-errors">{{ field.errors|striptags }}</div>{% endif %}
+                </div>
+                {% endfor %}
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-block mt-2">Crear Cuenta</button>
+        </form>
+
+        <div class="form-footer">
+            ¿Ya tienes cuenta? <a href="{% url 'users:login' %}">Entrar</a>
+        </div>
+    </div>
+</section>
+{% endblock %}

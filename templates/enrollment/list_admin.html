@@ -1,0 +1,72 @@
+{% extends 'base.html' %}
+{% block title %}Inscripciones · Admin{% endblock %}
+
+{% block content %}
+<section class="dashboard">
+    <div class="container">
+        <div class="dashboard-header">
+            <div class="dashboard-greeting">— REVISIÓN DE SOLICITUDES —</div>
+            <h1>Inscripciones</h1>
+            <p style="color:var(--muted);">Aprueba o rechaza solicitudes de nuevos miembros.</p>
+        </div>
+
+        {% if enrollments %}
+        <div class="table-wrap">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Solicitante</th>
+                        <th>Documento</th>
+                        <th>Ciudad</th>
+                        <th>Moto</th>
+                        <th>Estado</th>
+                        <th>Fecha</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                {% for e in enrollments %}
+                    <tr>
+                        <td>
+                            <strong>{{ e.perfil.nombres }} {{ e.perfil.apellidos }}</strong>
+                            {% if e.user %}
+                                <div style="color:var(--muted); font-size:.85rem;">@{{ e.user.username }}</div>
+                            {% endif %}
+                        </td>
+                        <td style="font-family:var(--font-mono); font-size:.82rem;">{{ e.perfil.documento }}</td>
+                        <td>{{ e.perfil.ciudad }}</td>
+                        <td>{{ e.vehiculo.moto_modelo|default:"—" }}</td>
+                        <td>
+                            {% if e.status == 'submitted' %}
+                                <span class="badge badge-pending">Pendiente</span>
+                            {% elif e.status == 'approved' %}
+                                <span style="color:#4caf50;">● Aprobada</span>
+                            {% elif e.status == 'rejected' %}
+                                <span style="color:var(--red);">● Rechazada</span>
+                            {% endif %}
+                        </td>
+                        <td style="font-family:var(--font-mono); font-size:.82rem; color:var(--muted);">
+                            {{ e.submitted_at|date:"d/m/Y" }}
+                        </td>
+                        <td style="white-space:nowrap;">
+                            <a href="{% url 'enrollment:detail' e.pk %}" class="btn btn-outline btn-sm">Ver</a>
+                            {% if e.status == 'submitted' %}
+                                <a href="{% url 'enrollment:review' e.pk 'approve' %}" class="btn btn-primary btn-sm">✓</a>
+                                <a href="{% url 'enrollment:review' e.pk 'reject' %}" class="btn btn-danger btn-sm">✗</a>
+                            {% endif %}
+                        </td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+            <div class="empty-state"><div class="icon">📝</div>No hay solicitudes de inscripción.</div>
+        {% endif %}
+
+        <div style="margin-top:2rem;">
+            <a href="{% url 'core:dashboard' %}" class="btn btn-ghost">← Dashboard</a>
+        </div>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,212 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Inscripción · {{ enrollment.perfil.nombres }}{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'css/enrollment.css' %}">
+{% endblock %}
+
+{% block content %}
+<section class="enrollment-page" style="padding-top:130px;">
+    <div class="container" style="max-width:900px;">
+
+        <a href="{% url 'core:dashboard' %}" style="font-family:var(--font-mono); font-size:.75rem; letter-spacing:.3em; text-transform:uppercase; color:var(--muted);">← Dashboard</a>
+
+        <div class="enrollment-header" style="margin-top:1rem;">
+            <div class="subtitle">— SOLICITUD DE INGRESO —</div>
+            <h1>Inscripción {% if enrollment.status == 'approved' %}<span>Aprobada</span>{% elif enrollment.status == 'rejected' %}<span>Rechazada</span>{% else %}<span>en Revisión</span>{% endif %}</h1>
+            <div style="margin-top:1rem;">
+                {% if enrollment.status == 'approved' %}
+                    <span class="badge badge-biker" style="background:#4caf50; color:#fff; border:0;">✓ Aprobada</span>
+                {% elif enrollment.status == 'rejected' %}
+                    <span class="badge badge-admin">✗ Rechazada</span>
+                {% else %}
+                    <span class="badge badge-pending">Pendiente de revisión</span>
+                {% endif %}
+                <span style="font-family:var(--font-mono); font-size:.78rem; letter-spacing:.2em; text-transform:uppercase; color:var(--muted); margin-left:1rem;">
+                    Enviada: {{ enrollment.submitted_at|date:"d M Y · H:i" }}
+                </span>
+            </div>
+        </div>
+
+        {% if user.is_admin_role and enrollment.status == 'submitted' %}
+        <div style="background:var(--gray-dark); border:1px solid var(--red); padding:1.5rem; border-radius:var(--radius); margin-bottom:2rem; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem;">
+            <div>
+                <div style="font-family:var(--font-mono); font-size:.72rem; letter-spacing:.25em; text-transform:uppercase; color:var(--red); margin-bottom:.3rem;">ACCIÓN REQUERIDA</div>
+                <strong>Esta inscripción está pendiente de revisión.</strong>
+            </div>
+            <div style="display:flex; gap:.8rem;">
+                <a href="{% url 'enrollment:review' enrollment.pk 'approve' %}" class="btn btn-primary btn-sm">✓ Aprobar</a>
+                <a href="{% url 'enrollment:review' enrollment.pk 'reject' %}" class="btn btn-danger btn-sm">✗ Rechazar</a>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Sección 1: Datos Personales -->
+        <div class="detail-section">
+            <h3>1. Datos Personales</h3>
+            <div class="detail-grid">
+                <div class="detail-item"><div class="detail-label">Nombres</div><div class="detail-value">{{ enrollment.perfil.nombres }}</div></div>
+                <div class="detail-item"><div class="detail-label">Apellidos</div><div class="detail-value">{{ enrollment.perfil.apellidos }}</div></div>
+                <div class="detail-item"><div class="detail-label">Documento</div><div class="detail-value">{{ enrollment.perfil.documento }}</div></div>
+                <div class="detail-item"><div class="detail-label">Sexo</div><div class="detail-value">{{ enrollment.perfil.get_sexo_display }}</div></div>
+                <div class="detail-item"><div class="detail-label">Edad</div><div class="detail-value">{{ enrollment.perfil.edad }} años</div></div>
+                <div class="detail-item"><div class="detail-label">Fecha de nacimiento</div><div class="detail-value">{{ enrollment.perfil.fecha_nacimiento|date:"d M Y" }}</div></div>
+                <div class="detail-item"><div class="detail-label">Lugar de nacimiento</div><div class="detail-value">{{ enrollment.perfil.lugar_nacimiento }}</div></div>
+                <div class="detail-item"><div class="detail-label">País</div><div class="detail-value">{{ enrollment.perfil.pais_nacimiento }}</div></div>
+            </div>
+        </div>
+
+        <!-- Sección 2: Profesional -->
+        <div class="detail-section">
+            <h3>2. Datos Profesionales</h3>
+            <div class="detail-grid">
+                <div class="detail-item"><div class="detail-label">Ocupación</div><div class="detail-value">{{ enrollment.perfil.ocupacion }}</div></div>
+                <div class="detail-item"><div class="detail-label">Teléfono trabajo</div><div class="detail-value">{{ enrollment.perfil.telefono_trabajo }}</div></div>
+                <div class="detail-item"><div class="detail-label">Correo trabajo</div><div class="detail-value">{{ enrollment.perfil.correo_trabajo }}</div></div>
+                {% if enrollment.perfil.comentarios_profesionales %}
+                <div class="detail-item" style="grid-column:1/-1;"><div class="detail-label">Comentarios</div><div class="detail-value">{{ enrollment.perfil.comentarios_profesionales|linebreaks }}</div></div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Sección 3: Contacto -->
+        <div class="detail-section">
+            <h3>3. Datos de Contacto</h3>
+            <div class="detail-grid">
+                <div class="detail-item" style="grid-column:1/-1;"><div class="detail-label">Dirección</div><div class="detail-value">{{ enrollment.perfil.direccion }}</div></div>
+                <div class="detail-item"><div class="detail-label">Barrio</div><div class="detail-value">{{ enrollment.perfil.barrio }}</div></div>
+                <div class="detail-item"><div class="detail-label">Ciudad</div><div class="detail-value">{{ enrollment.perfil.ciudad }}</div></div>
+                <div class="detail-item"><div class="detail-label">País</div><div class="detail-value">{{ enrollment.perfil.pais_residencia }}</div></div>
+                <div class="detail-item"><div class="detail-label">Código postal</div><div class="detail-value">{{ enrollment.perfil.codigo_postal }}</div></div>
+                <div class="detail-item"><div class="detail-label">Teléfono casa</div><div class="detail-value">{{ enrollment.perfil.telefono_casa }}</div></div>
+                <div class="detail-item"><div class="detail-label">Teléfono móvil</div><div class="detail-value">{{ enrollment.perfil.telefono_movil }}</div></div>
+                <div class="detail-item"><div class="detail-label">Correo personal</div><div class="detail-value">{{ enrollment.perfil.correo_personal }}</div></div>
+            </div>
+        </div>
+
+        <!-- Sección 4: Salud -->
+        <div class="detail-section">
+            <h3>4. Registro de Salud</h3>
+            <div class="detail-grid">
+                <div class="detail-item"><div class="detail-label">Grupo sanguíneo</div><div class="detail-value"><strong style="color:var(--red);">{{ enrollment.salud.grupo_sanguineo }}</strong></div></div>
+                <div class="detail-item"><div class="detail-label">Alérgico</div><div class="detail-value">{{ enrollment.salud.get_es_alergico_display }}</div></div>
+                {% if enrollment.salud.es_alergico == 'si' %}
+                <div class="detail-item" style="grid-column:1/-1;"><div class="detail-label">Detalle alergias</div><div class="detail-value">{{ enrollment.salud.alergias_detalle }}</div></div>
+                {% endif %}
+                <div class="detail-item"><div class="detail-label">Padecimiento físico</div><div class="detail-value">{{ enrollment.salud.get_padecimiento_fisico_display }}</div></div>
+                {% if enrollment.salud.padecimiento_fisico == 'si' %}
+                <div class="detail-item" style="grid-column:1/-1;"><div class="detail-label">Detalle padecimiento</div><div class="detail-value">{{ enrollment.salud.padecimiento_detalle }}</div></div>
+                {% endif %}
+                <div class="detail-item"><div class="detail-label">Tratamiento médico</div><div class="detail-value">{{ enrollment.salud.get_bajo_tratamiento_display }}</div></div>
+                {% if enrollment.salud.bajo_tratamiento == 'si' %}
+                <div class="detail-item" style="grid-column:1/-1;"><div class="detail-label">Detalle tratamiento</div><div class="detail-value">{{ enrollment.salud.tratamiento_detalle }}</div></div>
+                {% endif %}
+                <div class="detail-item"><div class="detail-label">Medicamentos</div><div class="detail-value">{{ enrollment.salud.get_toma_medicamentos_display }}</div></div>
+                {% if enrollment.salud.toma_medicamentos == 'si' %}
+                <div class="detail-item" style="grid-column:1/-1;"><div class="detail-label">Forma de suministro</div><div class="detail-value">{{ enrollment.salud.medicamentos_suministro }}</div></div>
+                {% endif %}
+                <div class="detail-item"><div class="detail-label">Seguro médico</div><div class="detail-value">{{ enrollment.salud.get_seguro_medico_display }}</div></div>
+                {% if enrollment.salud.seguro_medico == 'si' %}
+                <div class="detail-item" style="grid-column:1/-1;"><div class="detail-label">Detalle seguro</div><div class="detail-value">{{ enrollment.salud.seguro_detalle }}</div></div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Sección 5: Emergencia -->
+        <div class="detail-section">
+            <h3>5. Información de Emergencia</h3>
+            <div style="font-family:var(--font-mono); font-size:.72rem; letter-spacing:.22em; text-transform:uppercase; color:var(--red); margin-bottom:.8rem;">Primer contacto</div>
+            <div class="detail-grid" style="margin-bottom:1.5rem;">
+                <div class="detail-item"><div class="detail-label">Nombre</div><div class="detail-value">{{ enrollment.emergencia.c1_nombres }} {{ enrollment.emergencia.c1_apellidos }}</div></div>
+                <div class="detail-item"><div class="detail-label">Parentesco</div><div class="detail-value">{{ enrollment.emergencia.c1_parentesco }}</div></div>
+                <div class="detail-item"><div class="detail-label">Teléfono</div><div class="detail-value">{{ enrollment.emergencia.c1_telefono }}</div></div>
+                <div class="detail-item" style="grid-column:1/-1;"><div class="detail-label">Dirección</div><div class="detail-value">{{ enrollment.emergencia.c1_direccion }}, {{ enrollment.emergencia.c1_barrio }}, {{ enrollment.emergencia.c1_ciudad }}, {{ enrollment.emergencia.c1_pais }}</div></div>
+            </div>
+            <div style="font-family:var(--font-mono); font-size:.72rem; letter-spacing:.22em; text-transform:uppercase; color:var(--red); margin-bottom:.8rem;">Segundo contacto</div>
+            <div class="detail-grid">
+                <div class="detail-item"><div class="detail-label">Nombre</div><div class="detail-value">{{ enrollment.emergencia.c2_nombres }} {{ enrollment.emergencia.c2_apellidos }}</div></div>
+                <div class="detail-item"><div class="detail-label">Teléfono</div><div class="detail-value">{{ enrollment.emergencia.c2_telefono }}</div></div>
+            </div>
+        </div>
+
+        <!-- Sección 6: Vehículo -->
+        <div class="detail-section">
+            <h3>6. Moto y Vehículo</h3>
+            <div class="detail-grid">
+                <div class="detail-item"><div class="detail-label">Moto modelo</div><div class="detail-value"><strong>{{ enrollment.vehiculo.moto_modelo }}</strong></div></div>
+                <div class="detail-item"><div class="detail-label">Moto placa</div><div class="detail-value">{{ enrollment.vehiculo.moto_placa }}</div></div>
+                <div class="detail-item"><div class="detail-label">Vehículo modelo</div><div class="detail-value">{{ enrollment.vehiculo.vehiculo_modelo|default:"—" }}</div></div>
+                <div class="detail-item"><div class="detail-label">Vehículo placa</div><div class="detail-value">{{ enrollment.vehiculo.vehiculo_placa|default:"—" }}</div></div>
+            </div>
+        </div>
+
+        <!-- Sección 7: Documentos -->
+        <div class="detail-section">
+            <h3>7. Documentos y Soportes</h3>
+            <div class="detail-grid">
+                {% if enrollment.documentos.tarjeta_propiedad %}
+                <div class="detail-item"><div class="detail-label">Tarjeta de propiedad</div>
+                    <a href="{{ enrollment.documentos.tarjeta_propiedad.url }}" target="_blank" class="btn btn-outline btn-sm" style="margin-top:.3rem;">📄 Ver archivo</a></div>
+                {% endif %}
+                {% if enrollment.documentos.soat %}
+                <div class="detail-item"><div class="detail-label">SOAT</div>
+                    <a href="{{ enrollment.documentos.soat.url }}" target="_blank" class="btn btn-outline btn-sm" style="margin-top:.3rem;">📄 Ver archivo</a></div>
+                {% endif %}
+                {% if enrollment.documentos.tecnomecanica %}
+                <div class="detail-item"><div class="detail-label">Tecnomecánica</div>
+                    <a href="{{ enrollment.documentos.tecnomecanica.url }}" target="_blank" class="btn btn-outline btn-sm" style="margin-top:.3rem;">📄 Ver archivo</a></div>
+                {% endif %}
+                {% if enrollment.documentos.manifiesto_importacion %}
+                <div class="detail-item"><div class="detail-label">Manifiesto importación</div>
+                    <a href="{{ enrollment.documentos.manifiesto_importacion.url }}" target="_blank" class="btn btn-outline btn-sm" style="margin-top:.3rem;">📄 Ver archivo</a></div>
+                {% endif %}
+                {% if enrollment.documentos.identificacion %}
+                <div class="detail-item"><div class="detail-label">Identificación oficial</div>
+                    <a href="{{ enrollment.documentos.identificacion.url }}" target="_blank" class="btn btn-outline btn-sm" style="margin-top:.3rem;">📄 Ver archivo</a></div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Sección 8: Consentimientos -->
+        <div class="detail-section">
+            <h3>8. Consentimientos Legales</h3>
+            <div style="display:flex; flex-direction:column; gap:.6rem;">
+                <div style="display:flex; align-items:center; gap:.8rem;">
+                    <span style="color:#4caf50; font-size:1.2rem;">✓</span>
+                    <span>Liberación de responsabilidad</span>
+                </div>
+                <div style="display:flex; align-items:center; gap:.8rem;">
+                    <span style="color:#4caf50; font-size:1.2rem;">✓</span>
+                    <span>Autorización tratamiento de datos</span>
+                </div>
+                <div style="display:flex; align-items:center; gap:.8rem;">
+                    <span style="color:#4caf50; font-size:1.2rem;">✓</span>
+                    <span>Política de privacidad</span>
+                </div>
+                <div style="display:flex; align-items:center; gap:.8rem;">
+                    <span style="color:#4caf50; font-size:1.2rem;">✓</span>
+                    <span>Permiso de fotografías</span>
+                </div>
+            </div>
+            <div style="margin-top:1rem; font-family:var(--font-mono); font-size:.72rem; letter-spacing:.18em; color:var(--muted);">
+                Aceptado: {{ enrollment.consentimientos.aceptado_en|date:"d M Y H:i" }}
+                {% if enrollment.consentimientos.ip_aceptacion %} · IP: {{ enrollment.consentimientos.ip_aceptacion }}{% endif %}
+            </div>
+        </div>
+
+        <!-- Sección 9: Firma -->
+        <div class="detail-section">
+            <h3>9. Firma Digital</h3>
+            <div class="signature-preview">
+                <img src="{{ enrollment.firma.firma_data }}" alt="Firma digital">
+            </div>
+            <div style="margin-top:1rem; font-family:var(--font-mono); font-size:.72rem; letter-spacing:.18em; color:var(--muted);">
+                Firmado: {{ enrollment.firma.firmado_en|date:"d M Y H:i" }}
+                {% if enrollment.firma.ip_firma %} · IP: {{ enrollment.firma.ip_firma }}{% endif %}
+            </div>
+        </div>
+
+    </div>
+</section>
+{% endblock %}

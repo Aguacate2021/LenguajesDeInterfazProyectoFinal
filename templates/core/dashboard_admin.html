@@ -1,0 +1,121 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Panel Administrativo · RPR MC{% endblock %}
+
+{% block content %}
+<section class="dashboard">
+    <div class="container">
+
+        <div class="dashboard-header">
+            <div class="dashboard-greeting">— PANEL ADMINISTRATIVO —</div>
+            <div class="dashboard-user">
+                {% if user.profile_image %}
+                    <img src="{{ user.profile_image.url }}" alt="" class="dashboard-avatar">
+                {% else %}
+                    <div class="dashboard-avatar-placeholder">{{ user.username|first|upper }}</div>
+                {% endif %}
+                <div>
+                    <h1 style="margin-bottom:.4rem;">Control del Club</h1>
+                    <span class="badge badge-admin">{{ user.get_role_display }}</span>
+                    <span style="font-family:var(--font-mono); font-size:.78rem; color:var(--muted); margin-left:1rem; letter-spacing:.2em; text-transform:uppercase;">
+                        {{ user.username }}
+                    </span>
+                </div>
+            </div>
+        </div>
+
+        {% if pending_enrollments %}
+        <div class="alert alert-warning" style="position:relative; margin-bottom:2rem;">
+            <strong>{{ pending_enrollments }}</strong> inscripción(es) de nuevos miembros pendiente(s) de revisión.
+            <a href="{% url 'enrollment:list_admin' %}" style="color:var(--bone); text-decoration:underline; margin-left:.5rem;">Revisar ahora →</a>
+        </div>
+        {% endif %}
+
+        {% if pending_bikers %}
+        <div class="alert alert-warning" style="position:relative; margin-bottom:2rem;">
+            <strong>{{ pending_bikers }}</strong> solicitud(es) de motociclista pendiente(s) de aprobación.
+            <a href="{% url 'users:admin_users' %}" style="color:var(--bone); text-decoration:underline; margin-left:.5rem;">Revisar →</a>
+        </div>
+        {% endif %}
+
+        <div class="dashboard-stats">
+            <div class="dashstat"><div class="num">{{ total_users }}</div><div class="label">Usuarios totales</div></div>
+            <div class="dashstat"><div class="num">{{ pending_enrollments }}</div><div class="label">Inscripciones pendientes</div></div>
+            <div class="dashstat"><div class="num">{{ total_events }}</div><div class="label">Eventos</div></div>
+            <div class="dashstat"><div class="num">{{ total_images }}</div><div class="label">Imágenes</div></div>
+            <div class="dashstat"><div class="num">{{ unread_messages }}</div><div class="label">Mensajes sin leer</div></div>
+        </div>
+
+        <h2 class="section-title">Gestión Rápida</h2>
+        <div class="grid grid-3" style="margin-bottom:3rem;">
+            <a href="{% url 'users:admin_users' %}" class="card" style="display:block; padding:1.8rem; color:inherit; text-align:center;">
+                <div style="font-size:2.2rem; color:var(--red); margin-bottom:.5rem;">👥</div>
+                <h3 class="card-title">Usuarios</h3>
+                <p class="card-text">Aprobar bikers, cambiar roles, gestionar cuentas.</p>
+            </a>
+            <a href="{% url 'enrollment:list_admin' %}" class="card" style="display:block; padding:1.8rem; color:inherit; text-align:center;">
+                <div style="font-size:2.2rem; color:var(--red); margin-bottom:.5rem;">📝</div>
+                <h3 class="card-title">Inscripciones</h3>
+                <p class="card-text">Revisar solicitudes formales de ingreso al club.</p>
+            </a>
+            <a href="{% url 'events:create' %}" class="card" style="display:block; padding:1.8rem; color:inherit; text-align:center;">
+                <div style="font-size:2.2rem; color:var(--red); margin-bottom:.5rem;">📅</div>
+                <h3 class="card-title">Nuevo Evento</h3>
+                <p class="card-text">Crear rodadas, reuniones y eventos internos.</p>
+            </a>
+            <a href="{% url 'gallery:upload' %}" class="card" style="display:block; padding:1.8rem; color:inherit; text-align:center;">
+                <div style="font-size:2.2rem; color:var(--red); margin-bottom:.5rem;">📸</div>
+                <h3 class="card-title">Subir Imagen</h3>
+                <p class="card-text">Agregar contenido a galería pública o privada.</p>
+            </a>
+            <a href="{% url 'core:admin_messages' %}" class="card" style="display:block; padding:1.8rem; color:inherit; text-align:center;">
+                <div style="font-size:2.2rem; color:var(--red); margin-bottom:.5rem;">✉</div>
+                <h3 class="card-title">Mensajes</h3>
+                <p class="card-text">Revisar mensajes recibidos desde contacto.</p>
+            </a>
+            <a href="/admin/" class="card" style="display:block; padding:1.8rem; color:inherit; text-align:center;">
+                <div style="font-size:2.2rem; color:var(--red); margin-bottom:.5rem;">⚙</div>
+                <h3 class="card-title">Django Admin</h3>
+                <p class="card-text">Acceder al panel administrativo completo de Django.</p>
+            </a>
+        </div>
+
+        <div class="grid grid-2" style="gap:2rem;">
+            <div>
+                <h2 class="section-title">Eventos Recientes</h2>
+                {% if recent_events %}
+                    {% for e in recent_events %}
+                        <a href="{% url 'events:detail' e.pk %}" class="card" style="display:block; padding:1rem; color:inherit; margin-bottom:.8rem;">
+                            <div class="flex-between">
+                                <div>
+                                    <div class="card-meta" style="margin:0 0 .2rem;">{{ e.date|date:"d M Y" }}</div>
+                                    <h4 style="font-family:var(--font-display); font-size:1.05rem;">{{ e.title }}</h4>
+                                </div>
+                                {% if e.is_public %}
+                                    <span class="badge badge-user">Público</span>
+                                {% else %}
+                                    <span class="badge badge-biker">Privado</span>
+                                {% endif %}
+                            </div>
+                        </a>
+                    {% endfor %}
+                {% else %}
+                    <div class="empty-state">Sin eventos por ahora.</div>
+                {% endif %}
+            </div>
+
+            <div>
+                <h2 class="section-title">Accesos Directos</h2>
+                <div style="display:flex; flex-direction:column; gap:.8rem;">
+                    <a href="{% url 'events:list' %}" class="btn btn-outline btn-block">Ver todos los eventos</a>
+                    <a href="{% url 'gallery:public' %}" class="btn btn-outline btn-block">Galería pública</a>
+                    <a href="{% url 'gallery:private' %}" class="btn btn-outline btn-block">Galería privada</a>
+                    <a href="{% url 'members:list' %}" class="btn btn-outline btn-block">Directorio de miembros</a>
+                    <a href="{% url 'core:admin_messages' %}" class="btn btn-outline btn-block">Bandeja de mensajes</a>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</section>
+{% endblock %}

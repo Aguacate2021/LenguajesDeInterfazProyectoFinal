@@ -1,0 +1,138 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Rocky Point Raiders MC - Hermandad biker. Born to Ride, Loyal to the Road.">
+    <title>{% block title %}Rocky Point Raiders MC{% endblock %}</title>
+
+    <link rel="icon" type="image/svg+xml" href="{% static 'img/logo.svg' %}">
+
+    <!-- Fonts: Bebas Neue (display), Barlow (body), JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="{% static 'css/main.css' %}">
+    {% block extra_head %}{% endblock %}
+</head>
+<body>
+
+<!-- ============ NAVBAR ============ -->
+<nav class="navbar">
+    <div class="container navbar-inner">
+        <a href="{% url 'core:home' %}" class="brand">
+            <img src="{% static 'img/logo.svg' %}" alt="RPR MC" class="logo-mark">
+            <span class="brand-text">
+                Rocky Point Raiders
+                <small>Motorcycle Club</small>
+            </span>
+        </a>
+
+        <button class="nav-toggle" aria-label="Menú">
+            <span></span><span></span><span></span>
+        </button>
+
+        <ul class="nav-links">
+            <li><a href="{% url 'core:home' %}" {% if request.resolver_match.url_name == 'home' %}class="active"{% endif %}>Inicio</a></li>
+            <li><a href="{% url 'core:history' %}" {% if request.resolver_match.url_name == 'history' %}class="active"{% endif %}>Historia</a></li>
+            <li><a href="{% url 'gallery:public' %}">Galería</a></li>
+            <li><a href="{% url 'members:list' %}">Miembros</a></li>
+            <li><a href="{% url 'events:list' %}">Eventos</a></li>
+            <li><a href="{% url 'core:contact' %}">Contacto</a></li>
+            {% if user.is_authenticated %}
+                <li><a href="{% url 'core:dashboard' %}">Dashboard</a></li>
+                <li>
+                    <form action="{% url 'users:logout' %}" method="post" style="display:inline">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-sm btn-outline" style="font-family:var(--font-display)">
+                            Salir
+                        </button>
+                    </form>
+                </li>
+            {% else %}
+                <li><a href="{% url 'users:login' %}">Entrar</a></li>
+                <li><a href="{% url 'users:register' %}" class="btn btn-primary btn-sm">Unirse</a></li>
+            {% endif %}
+        </ul>
+    </div>
+</nav>
+
+<!-- ============ MESSAGES ============ -->
+{% if messages %}
+<div class="messages-container">
+    {% for m in messages %}
+        <div class="alert alert-{{ m.tags }}">{{ m }}</div>
+    {% endfor %}
+</div>
+{% endif %}
+
+<!-- ============ MAIN ============ -->
+<main>
+    {% block content %}{% endblock %}
+</main>
+
+<!-- ============ FOOTER ============ -->
+<footer class="footer">
+    <div class="container">
+        <div class="footer-grid">
+            <div>
+                <div class="footer-brand">
+                    <img src="{% static 'img/logo.svg' %}" alt="RPR">
+                    <div>
+                        <div style="font-family:var(--font-display); font-size:1.3rem; letter-spacing:.1em;">ROCKY POINT RAIDERS</div>
+                        <div style="font-family:var(--font-mono); font-size:.7rem; color:var(--muted); letter-spacing:.3em;">MOTORCYCLE CLUB</div>
+                    </div>
+                </div>
+                <p style="color:rgba(245,245,245,0.6); font-size:.9rem;">
+                    Hermandad biker fundada sobre la libertad de la carretera, la lealtad y el respeto.
+                    El asfalto es nuestro hogar.
+                </p>
+                <div class="footer-slogan">— Born to Ride. Loyal to the Road. —</div>
+            </div>
+
+            <div>
+                <h5>Club</h5>
+                <ul>
+                    <li><a href="{% url 'core:history' %}">Historia</a></li>
+                    <li><a href="{% url 'members:list' %}">Miembros</a></li>
+                    <li><a href="{% url 'events:list' %}">Eventos</a></li>
+                    <li><a href="{% url 'gallery:public' %}">Galería</a></li>
+                </ul>
+            </div>
+
+            <div>
+                <h5>Cuenta</h5>
+                <ul>
+                    {% if user.is_authenticated %}
+                        <li><a href="{% url 'core:dashboard' %}">Dashboard</a></li>
+                        <li><a href="{% url 'users:profile' %}">Mi Perfil</a></li>
+                    {% else %}
+                        <li><a href="{% url 'users:login' %}">Entrar</a></li>
+                        <li><a href="{% url 'users:register' %}">Unirse</a></li>
+                    {% endif %}
+                </ul>
+            </div>
+
+            <div>
+                <h5>Contacto</h5>
+                <ul>
+                    <li><a href="{% url 'core:contact' %}">Enviar mensaje</a></li>
+                    <li style="color:var(--muted); font-size:.85rem;">Puerto Peñasco, Sonora</li>
+                    <li style="color:var(--muted); font-size:.85rem;">contacto@rprmc.com</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="footer-bottom">
+            <span>© {% now "Y" %} Rocky Point Raiders MC — All Rights Reserved</span>
+            <span>One Road · One Brotherhood</span>
+        </div>
+    </div>
+</footer>
+
+<script src="{% static 'js/main.js' %}"></script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>

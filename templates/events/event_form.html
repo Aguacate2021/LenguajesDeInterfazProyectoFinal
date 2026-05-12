@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+{% block title %}{{ action }} Evento · RPR MC{% endblock %}
+
+{% block content %}
+<section class="auth-page">
+    <div class="form-container wide">
+        <div class="hero-slogan text-center">— GESTIÓN DE EVENTOS —</div>
+        <h2 class="form-title">{{ action }} Evento</h2>
+
+        <form method="post" enctype="multipart/form-data" novalidate>
+            {% csrf_token %}
+            {% for field in form %}
+            <div class="form-group">
+                <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                {% if field.field.widget.input_type == 'checkbox' %}
+                    <label class="form-check-label">
+                        {{ field }} {{ field.help_text|default:"" }}
+                    </label>
+                {% else %}
+                    {{ field }}
+                {% endif %}
+                {% if field.errors %}<div class="form-errors">{{ field.errors|striptags }}</div>{% endif %}
+            </div>
+            {% endfor %}
+
+            <div style="display:flex; gap:1rem;">
+                <button type="submit" class="btn btn-primary">{{ action }} Evento</button>
+                <a href="{% url 'events:list' %}" class="btn btn-outline">Cancelar</a>
+            </div>
+        </form>
+    </div>
+</section>
+{% endblock %}

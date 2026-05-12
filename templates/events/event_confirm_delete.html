@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+{% block title %}Eliminar evento · RPR MC{% endblock %}
+
+{% block content %}
+<section class="auth-page">
+    <div class="form-container">
+        <h2 class="form-title" style="color:var(--red);">¿Eliminar evento?</h2>
+        <div class="form-subtitle">— Acción irreversible —</div>
+
+        <p style="text-align:center; margin-bottom:2rem;">
+            Estás a punto de eliminar el evento<br>
+            <strong style="color:var(--bone); font-size:1.2rem;">{{ event.title }}</strong><br>
+            del {{ event.date|date:"d M Y" }}.
+        </p>
+
+        <form method="post">
+            {% csrf_token %}
+            <div style="display:flex; gap:1rem; justify-content:center;">
+                <button type="submit" class="btn btn-danger">Sí, eliminar</button>
+                <a href="{% url 'events:detail' event.pk %}" class="btn btn-outline">Cancelar</a>
+            </div>
+        </form>
+    </div>
+</section>
+{% endblock %}

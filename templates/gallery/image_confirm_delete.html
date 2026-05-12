@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+{% block title %}Eliminar imagen · Galería{% endblock %}
+
+{% block content %}
+<section class="auth-page">
+    <div class="form-container">
+        <h2 class="form-title" style="color:var(--red);">¿Eliminar imagen?</h2>
+        <div class="form-subtitle">— Acción irreversible —</div>
+
+        <img src="{{ image.image.url }}" alt="" style="width:100%; border-radius:var(--radius); border:1px solid var(--gray-line); margin-bottom:1.5rem;">
+        <p style="text-align:center; margin-bottom:2rem;">
+            <strong style="color:var(--bone); font-size:1.2rem;">{{ image.title }}</strong>
+        </p>
+
+        <form method="post">
+            {% csrf_token %}
+            <div style="display:flex; gap:1rem; justify-content:center;">
+                <button type="submit" class="btn btn-danger">Sí, eliminar</button>
+                <a href="{% url 'gallery:image_detail' image.pk %}" class="btn btn-outline">Cancelar</a>
+            </div>
+        </form>
+    </div>
+</section>
+{% endblock %}

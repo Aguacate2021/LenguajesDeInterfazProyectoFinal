@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+{% block title %}Solicitar ser Motociclista · RPR MC{% endblock %}
+
+{% block content %}
+<section class="auth-page">
+    <div class="form-container">
+        <div class="hero-slogan text-center">— EL SIGUIENTE PASO —</div>
+        <h2 class="form-title">¿Listo para ser Raider?</h2>
+        <div class="form-subtitle">— Solicita tu acceso oficial —</div>
+
+        <p style="text-align:center; color:rgba(245,245,245,.8); margin-bottom:2rem;">
+            Estás a punto de solicitar tu paso al rango de <strong style="color:var(--red);">Motociclista oficial</strong>.
+            Un administrador del club revisará tu petición y, una vez aprobada,
+            tendrás acceso al contenido exclusivo, eventos privados y galería interna.
+        </p>
+
+        <form method="post" novalidate>
+            {% csrf_token %}
+            <button type="submit" class="btn btn-primary btn-block">Enviar Solicitud</button>
+        </form>
+
+        <div class="form-footer">
+            <a href="{% url 'core:dashboard' %}">← Volver al Dashboard</a>
+        </div>
+    </div>
+</section>
+{% endblock %}

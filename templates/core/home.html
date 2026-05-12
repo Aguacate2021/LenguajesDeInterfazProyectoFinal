@@ -1,0 +1,158 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Rocky Point Raiders MC — Born to Ride{% endblock %}
+
+{% block content %}
+<!-- HERO -->
+<section class="hero">
+    <div class="hero-bg">
+        <img src="{% static 'img/hero-bg.svg' %}" alt="" class="hero-bg-img">
+    </div>
+    <div class="container hero-inner">
+        <img src="{% static 'img/logo.svg' %}" alt="RPR MC" class="hero-logo">
+        <div class="hero-slogan">— EST. 2010 · SONORA, MX —</div>
+        <h1>Rocky Point<br><span>Raiders MC</span></h1>
+        <p class="hero-tagline">
+            Hermandad de motociclistas forjada en el asfalto del desierto.
+            Una sola carretera. Una sola hermandad.
+        </p>
+        <div class="hero-actions">
+            {% if user.is_authenticated %}
+                <a href="{% url 'core:dashboard' %}" class="btn btn-primary">Entrar al Dashboard</a>
+                <a href="{% url 'events:list' %}" class="btn btn-outline">Ver Eventos</a>
+            {% else %}
+                <a href="{% url 'users:register' %}" class="btn btn-primary">Unirse al Club</a>
+                <a href="{% url 'users:login' %}" class="btn btn-outline">Entrar</a>
+            {% endif %}
+        </div>
+    </div>
+    <div class="hero-scroll">SCROLL</div>
+</section>
+
+<!-- STATS -->
+<section class="stats">
+    <div class="container">
+        <div class="stats-grid">
+            <div class="stat-item">
+                <span class="stat-num" data-count="{{ stats.members|default:0 }}">0</span>
+                <div class="stat-label">Miembros</div>
+            </div>
+            <div class="stat-item">
+                <span class="stat-num" data-count="{{ stats.events|default:0 }}">0</span>
+                <div class="stat-label">Eventos</div>
+            </div>
+            <div class="stat-item">
+                <span class="stat-num" data-count="{{ stats.kilometers|default:0 }}">0</span>
+                <div class="stat-label">Kilómetros</div>
+            </div>
+            <div class="stat-item">
+                <span class="stat-num" data-count="{{ stats.years }}">0</span>
+                <div class="stat-label">Años de Hermandad</div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- INTRO BRIEF -->
+<section class="section">
+    <div class="container">
+        <div class="grid grid-2" style="align-items:center; gap:4rem;">
+            <div>
+                <h2 class="section-title">La carretera<br>nos define</h2>
+                <p style="font-size:1.05rem;">
+                    Somos un grupo de motociclistas unidos por la misma pasión: la libertad de la carretera,
+                    el rugido de los motores y la fuerza de una hermandad real.
+                    Desde Puerto Peñasco hasta los puntos más remotos del noroeste mexicano,
+                    nuestras ruedas dejan huella.
+                </p>
+                <p>
+                    No somos una marca. No somos una moda. Somos un club.
+                    Y para entrar, hay que ganárselo.
+                </p>
+                <a href="{% url 'core:history' %}" class="btn btn-outline mt-2">Nuestra Historia</a>
+            </div>
+            <div style="position:relative; aspect-ratio:4/5; background:var(--gray-dark); border:1px solid var(--gray-line); border-radius:var(--radius); overflow:hidden;">
+                <img src="{% static 'img/logo.svg' %}" alt=""
+                     style="width:80%; position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); filter:drop-shadow(0 0 40px var(--red-glow));">
+                <div style="position:absolute; bottom:1.5rem; left:1.5rem; right:1.5rem;
+                            font-family:var(--font-mono); font-size:.72rem; letter-spacing:.3em;
+                            text-transform:uppercase; color:var(--muted); border-top:1px solid var(--gray-line); padding-top:1rem;">
+                    Insignia oficial · 2010
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- EVENTOS RECIENTES -->
+{% if recent_events %}
+<section class="section" style="background:var(--gray-dark);">
+    <div class="container">
+        <div class="flex-between mb-4">
+            <h2 class="section-title" style="margin-bottom:0;">Próximas Rodadas</h2>
+            <a href="{% url 'events:list' %}" class="btn btn-ghost">Ver todos →</a>
+        </div>
+        <div class="grid grid-3">
+            {% for e in recent_events %}
+            <a href="{% url 'events:detail' e.pk %}" style="color:inherit;">
+                <article class="card">
+                    <div class="card-img-wrap">
+                        {% if e.image %}
+                            <img src="{{ e.image.url }}" alt="{{ e.title }}" class="card-img">
+                        {% else %}
+                            <img src="{% static 'img/placeholder.svg' %}" alt="" class="card-img">
+                        {% endif %}
+                    </div>
+                    <div class="card-body">
+                        <div class="card-meta">{{ e.date|date:"d M · H:i" }}</div>
+                        <h3 class="card-title">{{ e.title }}</h3>
+                        <p class="card-text">{{ e.description|truncatewords:14 }}</p>
+                        <div style="color:var(--muted); font-size:.85rem;">📍 {{ e.location }}</div>
+                    </div>
+                </article>
+            </a>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- GALERÍA PREVIEW -->
+{% if featured_images %}
+<section class="section">
+    <div class="container">
+        <div class="flex-between mb-4">
+            <h2 class="section-title" style="margin-bottom:0;">Carretera & Acero</h2>
+            <a href="{% url 'gallery:public' %}" class="btn btn-ghost">Ver galería completa →</a>
+        </div>
+        <div class="gallery-grid">
+            {% for img in featured_images %}
+                <div class="gallery-item {% if forloop.first %}large{% endif %}">
+                    <img src="{{ img.image.url }}" alt="{{ img.title }}">
+                    <div class="gallery-caption">
+                        <h4>{{ img.title }}</h4>
+                        <p>{{ img.get_category_display }}</p>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- CTA -->
+<section class="section" style="text-align:center; padding:6rem 0; background:linear-gradient(135deg, var(--black), var(--gray-dark));">
+    <div class="container">
+        <div class="hero-slogan" style="margin-bottom:1rem;">— ¿LISTO PARA RODAR? —</div>
+        <h2 style="font-size:clamp(2.5rem,6vw,4rem); margin-bottom:1rem;">
+            One Road. <span style="color:var(--red); font-style:italic;">One Brotherhood.</span>
+        </h2>
+        <p style="max-width:600px; margin:0 auto 2rem;">
+            Únete a la familia. El asfalto espera.
+        </p>
+        {% if not user.is_authenticated %}
+        <a href="{% url 'users:register' %}" class="btn btn-primary">Comienza tu camino</a>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

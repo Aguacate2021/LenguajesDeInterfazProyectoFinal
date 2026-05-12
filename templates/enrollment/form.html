@@ -1,0 +1,513 @@
+{% extends 'base.html' %}
+{% load static %}
+{% load enrollment_tags %}
+{% block title %}Inscripción · RPR MC{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'css/enrollment.css' %}">
+{% endblock %}
+
+{% block content %}
+<section class="enrollment-page">
+    <div class="container">
+
+        <div class="enrollment-header">
+            <div class="subtitle">— SOLICITUD DE INGRESO AL CLUB —</div>
+            <h1>Inscripción <span>Oficial</span></h1>
+            <p style="max-width:620px; margin:1.2rem auto 0; color:var(--muted);">
+                Completa las 9 secciones para enviar tu solicitud. Un administrador revisará
+                tu información y, una vez aprobada, serás motociclista oficial de los Rocky Point Raiders MC.
+            </p>
+        </div>
+
+        <!-- Barra de progreso -->
+        <div class="enrollment-progress">
+            <div class="progress-label">Progreso · <strong>0 / 9</strong></div>
+            <div class="progress-track">
+                <div class="progress-fill"></div>
+            </div>
+        </div>
+
+        <form class="enrollment-form" method="post" enctype="multipart/form-data" novalidate>
+            {% csrf_token %}
+
+            <!-- ============ SECCIÓN 1: DATOS PERSONALES ============ -->
+            <div class="accordion-item {% if error_section == 1 %}has-error is-open{% endif %}" id="seccion-1" data-section="1">
+                <button type="button" class="accordion-head">
+                    <span class="accordion-num">1</span>
+                    <span class="accordion-title">
+                        Datos Personales
+                        <small>Identidad básica</small>
+                    </span>
+                    <span class="accordion-status"></span>
+                    <span class="accordion-icon"></span>
+                </button>
+                <div class="accordion-body"><div><div class="accordion-body-inner">
+                    {% if perfil_form.non_field_errors %}
+                        <div class="alert alert-error" style="position:relative;">{{ perfil_form.non_field_errors|striptags }}</div>
+                    {% endif %}
+                    <div class="field-grid">
+                        {% for fname in 'nombres apellidos documento sexo edad fecha_nacimiento lugar_nacimiento pais_nacimiento'|split:' ' %}
+                        {% with field=perfil_form|get_field:fname %}
+                        <div class="field-group">
+                            <label for="{{ field.id_for_label }}">
+                                {{ field.label }}<span class="required-mark">*</span>
+                            </label>
+                            {{ field|attr:"data-required:true" }}
+                            {% if field.errors %}<div class="field-error">{{ field.errors|striptags }}</div>{% endif %}
+                        </div>
+                        {% endwith %}
+                        {% endfor %}
+                    </div>
+                </div></div></div>
+            </div>
+
+            <!-- ============ SECCIÓN 2: DATOS PROFESIONALES ============ -->
+            <div class="accordion-item {% if error_section == 2 %}has-error is-open{% endif %}" id="seccion-2" data-section="2">
+                <button type="button" class="accordion-head">
+                    <span class="accordion-num">2</span>
+                    <span class="accordion-title">
+                        Datos Profesionales
+                        <small>Ocupación y trabajo</small>
+                    </span>
+                    <span class="accordion-status"></span>
+                    <span class="accordion-icon"></span>
+                </button>
+                <div class="accordion-body"><div><div class="accordion-body-inner">
+                    <div class="field-grid">
+                        <div class="field-group col-half">
+                            <label for="{{ perfil_form.ocupacion.id_for_label }}">{{ perfil_form.ocupacion.label }}<span class="required-mark">*</span></label>
+                            {{ perfil_form.ocupacion|attr:"data-required:true" }}
+                            {% if perfil_form.ocupacion.errors %}<div class="field-error">{{ perfil_form.ocupacion.errors|striptags }}</div>{% endif %}
+                        </div>
+                        <div class="field-group col-half">
+                            <label for="{{ perfil_form.telefono_trabajo.id_for_label }}">{{ perfil_form.telefono_trabajo.label }}</label>
+                            {{ perfil_form.telefono_trabajo }}
+                            {% if perfil_form.telefono_trabajo.errors %}<div class="field-error">{{ perfil_form.telefono_trabajo.errors|striptags }}</div>{% endif %}
+                        </div>
+                        <div class="field-group col-full">
+                            <label for="{{ perfil_form.correo_trabajo.id_for_label }}">{{ perfil_form.correo_trabajo.label }}</label>
+                            {{ perfil_form.correo_trabajo }}
+                            {% if perfil_form.correo_trabajo.errors %}<div class="field-error">{{ perfil_form.correo_trabajo.errors|striptags }}</div>{% endif %}
+                        </div>
+                        <div class="field-group col-full">
+                            <label for="{{ perfil_form.comentarios_profesionales.id_for_label }}">{{ perfil_form.comentarios_profesionales.label }}</label>
+                            {{ perfil_form.comentarios_profesionales }}
+                        </div>
+                    </div>
+                </div></div></div>
+            </div>
+
+            <!-- ============ SECCIÓN 3: CONTACTO ============ -->
+            <div class="accordion-item {% if error_section == 3 %}has-error is-open{% endif %}" id="seccion-3" data-section="3">
+                <button type="button" class="accordion-head">
+                    <span class="accordion-num">3</span>
+                    <span class="accordion-title">
+                        Datos de Contacto
+                        <small>Dirección y teléfonos</small>
+                    </span>
+                    <span class="accordion-status"></span>
+                    <span class="accordion-icon"></span>
+                </button>
+                <div class="accordion-body"><div><div class="accordion-body-inner">
+                    <div class="field-grid">
+                        <div class="field-group col-full">
+                            <label>{{ perfil_form.direccion.label }}<span class="required-mark">*</span></label>
+                            {{ perfil_form.direccion|attr:"data-required:true" }}
+                            {% if perfil_form.direccion.errors %}<div class="field-error">{{ perfil_form.direccion.errors|striptags }}</div>{% endif %}
+                        </div>
+                        <div class="field-group">
+                            <label>{{ perfil_form.barrio.label }}<span class="required-mark">*</span></label>
+                            {{ perfil_form.barrio|attr:"data-required:true" }}
+                        </div>
+                        <div class="field-group">
+                            <label>{{ perfil_form.ciudad.label }}<span class="required-mark">*</span></label>
+                            {{ perfil_form.ciudad|attr:"data-required:true" }}
+                        </div>
+                        <div class="field-group">
+                            <label>{{ perfil_form.pais_residencia.label }}<span class="required-mark">*</span></label>
+                            {{ perfil_form.pais_residencia|attr:"data-required:true" }}
+                        </div>
+                        <div class="field-group">
+                            <label>{{ perfil_form.codigo_postal.label }}<span class="required-mark">*</span></label>
+                            {{ perfil_form.codigo_postal|attr:"data-required:true" }}
+                        </div>
+                        <div class="field-group">
+                            <label>{{ perfil_form.telefono_casa.label }}</label>
+                            {{ perfil_form.telefono_casa }}
+                        </div>
+                        <div class="field-group">
+                            <label>{{ perfil_form.telefono_movil.label }}<span class="required-mark">*</span></label>
+                            {{ perfil_form.telefono_movil|attr:"data-required:true" }}
+                            {% if perfil_form.telefono_movil.errors %}<div class="field-error">{{ perfil_form.telefono_movil.errors|striptags }}</div>{% endif %}
+                        </div>
+                        <div class="field-group col-full">
+                            <label>{{ perfil_form.correo_personal.label }}<span class="required-mark">*</span></label>
+                            {{ perfil_form.correo_personal|attr:"data-required:true" }}
+                            {% if perfil_form.correo_personal.errors %}<div class="field-error">{{ perfil_form.correo_personal.errors|striptags }}</div>{% endif %}
+                        </div>
+                    </div>
+                </div></div></div>
+            </div>
+
+            <!-- ============ SECCIÓN 4: SALUD ============ -->
+            <div class="accordion-item {% if error_section == 4 %}has-error is-open{% endif %}" id="seccion-4" data-section="4">
+                <button type="button" class="accordion-head">
+                    <span class="accordion-num">4</span>
+                    <span class="accordion-title">
+                        Registro de Salud
+                        <small>Información médica</small>
+                    </span>
+                    <span class="accordion-status"></span>
+                    <span class="accordion-icon"></span>
+                </button>
+                <div class="accordion-body"><div><div class="accordion-body-inner">
+                    <div class="field-grid">
+                        <div class="field-group col-full">
+                            <label>{{ salud_form.grupo_sanguineo.label }}<span class="required-mark">*</span></label>
+                            {{ salud_form.grupo_sanguineo|attr:"data-required:true" }}
+                            {% if salud_form.grupo_sanguineo.errors %}<div class="field-error">{{ salud_form.grupo_sanguineo.errors|striptags }}</div>{% endif %}
+                        </div>
+
+                        <!-- Alergias -->
+                        <div class="field-group">
+                            <label>{{ salud_form.es_alergico.label }}<span class="required-mark">*</span></label>
+                            {{ salud_form.es_alergico|attr:"data-required:true" }}
+                        </div>
+                        <div class="conditional-field" data-conditional="salud-alergias_detalle">
+                            <div class="field-group">
+                                <label>{{ salud_form.alergias_detalle.label }}</label>
+                                {{ salud_form.alergias_detalle }}
+                                {% if salud_form.alergias_detalle.errors %}<div class="field-error">{{ salud_form.alergias_detalle.errors|striptags }}</div>{% endif %}
+                            </div>
+                        </div>
+
+                        <!-- Padecimiento -->
+                        <div class="field-group">
+                            <label>{{ salud_form.padecimiento_fisico.label }}<span class="required-mark">*</span></label>
+                            {{ salud_form.padecimiento_fisico|attr:"data-required:true" }}
+                        </div>
+                        <div class="conditional-field" data-conditional="salud-padecimiento_detalle">
+                            <div class="field-group">
+                                <label>{{ salud_form.padecimiento_detalle.label }}</label>
+                                {{ salud_form.padecimiento_detalle }}
+                                {% if salud_form.padecimiento_detalle.errors %}<div class="field-error">{{ salud_form.padecimiento_detalle.errors|striptags }}</div>{% endif %}
+                            </div>
+                        </div>
+
+                        <!-- Tratamiento -->
+                        <div class="field-group">
+                            <label>{{ salud_form.bajo_tratamiento.label }}<span class="required-mark">*</span></label>
+                            {{ salud_form.bajo_tratamiento|attr:"data-required:true" }}
+                        </div>
+                        <div class="conditional-field" data-conditional="salud-tratamiento_detalle">
+                            <div class="field-group">
+                                <label>{{ salud_form.tratamiento_detalle.label }}</label>
+                                {{ salud_form.tratamiento_detalle }}
+                                {% if salud_form.tratamiento_detalle.errors %}<div class="field-error">{{ salud_form.tratamiento_detalle.errors|striptags }}</div>{% endif %}
+                            </div>
+                        </div>
+
+                        <!-- Medicamentos -->
+                        <div class="field-group">
+                            <label>{{ salud_form.toma_medicamentos.label }}<span class="required-mark">*</span></label>
+                            {{ salud_form.toma_medicamentos|attr:"data-required:true" }}
+                        </div>
+                        <div class="conditional-field" data-conditional="salud-medicamentos_suministro">
+                            <div class="field-group">
+                                <label>{{ salud_form.medicamentos_suministro.label }}</label>
+                                {{ salud_form.medicamentos_suministro }}
+                                {% if salud_form.medicamentos_suministro.errors %}<div class="field-error">{{ salud_form.medicamentos_suministro.errors|striptags }}</div>{% endif %}
+                            </div>
+                        </div>
+
+                        <!-- Seguro -->
+                        <div class="field-group">
+                            <label>{{ salud_form.seguro_medico.label }}<span class="required-mark">*</span></label>
+                            {{ salud_form.seguro_medico|attr:"data-required:true" }}
+                        </div>
+                        <div class="conditional-field" data-conditional="salud-seguro_detalle">
+                            <div class="field-group">
+                                <label>{{ salud_form.seguro_detalle.label }}</label>
+                                {{ salud_form.seguro_detalle }}
+                                {% if salud_form.seguro_detalle.errors %}<div class="field-error">{{ salud_form.seguro_detalle.errors|striptags }}</div>{% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div></div></div>
+            </div>
+
+            <!-- ============ SECCIÓN 5: EMERGENCIA ============ -->
+            <div class="accordion-item {% if error_section == 5 %}has-error is-open{% endif %}" id="seccion-5" data-section="5">
+                <button type="button" class="accordion-head">
+                    <span class="accordion-num">5</span>
+                    <span class="accordion-title">
+                        Información de Emergencia
+                        <small>Contactos en caso de emergencia</small>
+                    </span>
+                    <span class="accordion-status"></span>
+                    <span class="accordion-icon"></span>
+                </button>
+                <div class="accordion-body"><div><div class="accordion-body-inner">
+                    <div class="field-grid">
+                        <div class="subsection-title">Primer Contacto</div>
+                        <div class="field-group">
+                            <label>{{ emergencia_form.c1_nombres.label }}<span class="required-mark">*</span></label>
+                            {{ emergencia_form.c1_nombres|attr:"data-required:true" }}
+                        </div>
+                        <div class="field-group">
+                            <label>{{ emergencia_form.c1_apellidos.label }}<span class="required-mark">*</span></label>
+                            {{ emergencia_form.c1_apellidos|attr:"data-required:true" }}
+                        </div>
+                        <div class="field-group">
+                            <label>{{ emergencia_form.c1_parentesco.label }}<span class="required-mark">*</span></label>
+                            {{ emergencia_form.c1_parentesco|attr:"data-required:true" }}
+                        </div>
+                        <div class="field-group col-full">
+                            <label>{{ emergencia_form.c1_direccion.label }}<span class="required-mark">*</span></label>
+                            {{ emergencia_form.c1_direccion|attr:"data-required:true" }}
+                        </div>
+                        <div class="field-group">
+                            <label>{{ emergencia_form.c1_barrio.label }}<span class="required-mark">*</span></label>
+                            {{ emergencia_form.c1_barrio|attr:"data-required:true" }}
+                        </div>
+                        <div class="field-group">
+                            <label>{{ emergencia_form.c1_ciudad.label }}<span class="required-mark">*</span></label>
+                            {{ emergencia_form.c1_ciudad|attr:"data-required:true" }}
+                        </div>
+                        <div class="field-group">
+                            <label>{{ emergencia_form.c1_pais.label }}<span class="required-mark">*</span></label>
+                            {{ emergencia_form.c1_pais|attr:"data-required:true" }}
+                        </div>
+                        <div class="field-group">
+                            <label>{{ emergencia_form.c1_telefono.label }}<span class="required-mark">*</span></label>
+                            {{ emergencia_form.c1_telefono|attr:"data-required:true" }}
+                            {% if emergencia_form.c1_telefono.errors %}<div class="field-error">{{ emergencia_form.c1_telefono.errors|striptags }}</div>{% endif %}
+                        </div>
+
+                        <div class="subsection-title">Segundo Contacto Alternativo</div>
+                        <div class="field-group">
+                            <label>{{ emergencia_form.c2_nombres.label }}<span class="required-mark">*</span></label>
+                            {{ emergencia_form.c2_nombres|attr:"data-required:true" }}
+                        </div>
+                        <div class="field-group">
+                            <label>{{ emergencia_form.c2_apellidos.label }}<span class="required-mark">*</span></label>
+                            {{ emergencia_form.c2_apellidos|attr:"data-required:true" }}
+                        </div>
+                        <div class="field-group">
+                            <label>{{ emergencia_form.c2_telefono.label }}<span class="required-mark">*</span></label>
+                            {{ emergencia_form.c2_telefono|attr:"data-required:true" }}
+                            {% if emergencia_form.c2_telefono.errors %}<div class="field-error">{{ emergencia_form.c2_telefono.errors|striptags }}</div>{% endif %}
+                        </div>
+                    </div>
+                </div></div></div>
+            </div>
+
+            <!-- ============ SECCIÓN 6: VEHÍCULO ============ -->
+            <div class="accordion-item {% if error_section == 6 %}has-error is-open{% endif %}" id="seccion-6" data-section="6">
+                <button type="button" class="accordion-head">
+                    <span class="accordion-num">6</span>
+                    <span class="accordion-title">
+                        Moto y Vehículo
+                        <small>Tu máquina</small>
+                    </span>
+                    <span class="accordion-status"></span>
+                    <span class="accordion-icon"></span>
+                </button>
+                <div class="accordion-body"><div><div class="accordion-body-inner">
+                    <div class="field-grid">
+                        <div class="subsection-title">Motocicleta (obligatorio)</div>
+                        <div class="field-group">
+                            <label>{{ vehiculo_form.moto_modelo.label }}<span class="required-mark">*</span></label>
+                            {{ vehiculo_form.moto_modelo|attr:"data-required:true" }}
+                        </div>
+                        <div class="field-group">
+                            <label>{{ vehiculo_form.moto_placa.label }}<span class="required-mark">*</span></label>
+                            {{ vehiculo_form.moto_placa|attr:"data-required:true" }}
+                        </div>
+
+                        <div class="subsection-title">Vehículo (opcional)</div>
+                        <div class="field-group">
+                            <label>{{ vehiculo_form.vehiculo_modelo.label }}</label>
+                            {{ vehiculo_form.vehiculo_modelo }}
+                        </div>
+                        <div class="field-group">
+                            <label>{{ vehiculo_form.vehiculo_placa.label }}</label>
+                            {{ vehiculo_form.vehiculo_placa }}
+                        </div>
+                    </div>
+                </div></div></div>
+            </div>
+
+            <!-- ============ SECCIÓN 7: DOCUMENTOS ============ -->
+            <div class="accordion-item {% if error_section == 7 %}has-error is-open{% endif %}" id="seccion-7" data-section="7">
+                <button type="button" class="accordion-head">
+                    <span class="accordion-num">7</span>
+                    <span class="accordion-title">
+                        Documentos y Soportes
+                        <small>PDF, JPG, JPEG, PNG · máx 5 MB</small>
+                    </span>
+                    <span class="accordion-status"></span>
+                    <span class="accordion-icon"></span>
+                </button>
+                <div class="accordion-body"><div><div class="accordion-body-inner">
+                    {% if saved_files_info %}
+                    <div class="alert alert-info" style="position:relative; margin-bottom:1rem;">
+                        ℹ <strong>{{ saved_files_info|length }} archivo(s) ya subido(s)</strong> previamente.
+                        Si no los cambias, se usarán automáticamente al enviar.
+                    </div>
+                    {% endif %}
+                    <div class="field-grid">
+                        {% for field in documentos_form %}
+                        <div class="field-group {% if field.name == 'manifiesto_importacion' %}col-full{% endif %}">
+                            <label>
+                                {{ field.label }}
+                                {% if field.field.required %}<span class="required-mark">*</span>{% endif %}
+                            </label>
+                            {% with saved_name=saved_files_info|get_dict:field.html_name %}
+                            <div class="file-dropzone {% if saved_name %}has-saved{% endif %}" {% if saved_name %}data-has-saved="true"{% endif %}>
+                                <div class="dz-icon">{% if saved_name %}✓{% else %}📄{% endif %}</div>
+                                <div class="dz-text">
+                                    {% if saved_name %}Archivo guardado{% else %}Click o arrastra el archivo{% endif %}
+                                </div>
+                                <span class="dz-hint">PDF / JPG / PNG · máx 5MB</span>
+                                {% if field.field.required %}
+                                    {{ field|attr:"data-required:true" }}
+                                {% else %}
+                                    {{ field }}
+                                {% endif %}
+                                <span class="file-name">{% if saved_name %}{{ saved_name }}{% endif %}</span>
+                            </div>
+                            {% endwith %}
+                            {% if field.errors %}<div class="field-error">{{ field.errors|striptags }}</div>{% endif %}
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div></div></div>
+            </div>
+
+            <!-- ============ SECCIÓN 8: LEGAL ============ -->
+            <div class="accordion-item {% if error_section == 8 %}has-error is-open{% endif %}" id="seccion-8" data-section="8">
+                <button type="button" class="accordion-head">
+                    <span class="accordion-num">8</span>
+                    <span class="accordion-title">
+                        Aspecto Legal
+                        <small>Consentimientos obligatorios</small>
+                    </span>
+                    <span class="accordion-status"></span>
+                    <span class="accordion-icon"></span>
+                </button>
+                <div class="accordion-body"><div><div class="accordion-body-inner" style="padding-top:1.5rem;">
+
+                    <div class="legal-block">
+                        <div class="legal-title">Liberación de Responsabilidad</div>
+                        <div class="legal-text">
+                            <p>Yo, en mi calidad de aspirante a miembro del club de motociclistas <strong>Rocky Point Raiders MC</strong>, declaro voluntariamente que conozco y acepto los riesgos inherentes al uso de motocicletas y a la participación en rodadas, eventos, reuniones y actividades organizadas por el club.</p>
+                            <p>Eximo de toda responsabilidad civil, penal o administrativa al club, a su directiva y a sus miembros, por cualquier accidente, lesión, daño material o moral que pudiera sufrir durante el desarrollo de las actividades del club. Reconozco que la conducción de motocicletas implica peligro y que mi participación es por cuenta y riesgo propio.</p>
+                            <p>Me comprometo a portar siempre equipo de protección adecuado (casco, guantes, botas, chaqueta), a respetar las normas de tránsito, a no consumir alcohol ni sustancias psicoactivas durante las rodadas, y a obedecer las indicaciones del Road Captain y de la directiva del club.</p>
+                        </div>
+                        <label class="legal-check">
+                            {{ consent_form.liberacion_responsabilidad|attr:"data-required:true" }}
+                            <span>He leído y acepto la liberación de responsabilidad.</span>
+                        </label>
+                        {% if consent_form.liberacion_responsabilidad.errors %}<div class="field-error">{{ consent_form.liberacion_responsabilidad.errors|striptags }}</div>{% endif %}
+                    </div>
+
+                    <div class="legal-block">
+                        <div class="legal-title">Autorización de Tratamiento de Datos</div>
+                        <div class="legal-text">
+                            <p>Autorizo de manera previa, expresa, libre, voluntaria e informada a <strong>Rocky Point Raiders MC</strong> para recolectar, almacenar, usar, circular, suprimir, procesar, actualizar, transferir y/o transmitir los datos personales suministrados a través de este formulario.</p>
+                            <p>Los datos serán utilizados para: gestión de membresía, comunicación interna del club, registro de eventos y rodadas, atención de emergencias, control de asistencia, y demás finalidades propias del funcionamiento del club. Mis datos NO serán comercializados ni transferidos a terceros sin mi consentimiento expreso.</p>
+                            <p>Conozco que puedo ejercer mis derechos de acceso, rectificación, actualización y supresión de información personal en cualquier momento, contactando al club por los canales oficiales.</p>
+                        </div>
+                        <label class="legal-check">
+                            {{ consent_form.tratamiento_datos|attr:"data-required:true" }}
+                            <span>Autorizo el tratamiento de mis datos personales.</span>
+                        </label>
+                        {% if consent_form.tratamiento_datos.errors %}<div class="field-error">{{ consent_form.tratamiento_datos.errors|striptags }}</div>{% endif %}
+                    </div>
+
+                    <div class="legal-block">
+                        <div class="legal-title">Política de Privacidad</div>
+                        <div class="legal-text">
+                            <p>La privacidad de los miembros es un valor fundamental del club. Los datos suministrados serán tratados con la máxima confidencialidad y serán almacenados en bases de datos protegidas con mecanismos de seguridad razonables.</p>
+                            <p>Solo los miembros aprobados del club y la directiva tendrán acceso a la información de otros miembros, y exclusivamente con fines lícitos relacionados con el funcionamiento del club. La información médica y de emergencia será utilizada únicamente en situaciones que lo ameriten.</p>
+                            <p>El club se compromete a no divulgar, vender ni hacer pública ninguna información personal de sus miembros sin autorización expresa.</p>
+                        </div>
+                        <label class="legal-check">
+                            {{ consent_form.politica_privacidad|attr:"data-required:true" }}
+                            <span>He leído y acepto la política de privacidad.</span>
+                        </label>
+                        {% if consent_form.politica_privacidad.errors %}<div class="field-error">{{ consent_form.politica_privacidad.errors|striptags }}</div>{% endif %}
+                    </div>
+
+                    <div class="legal-block">
+                        <div class="legal-title">Permiso de Fotografías</div>
+                        <div class="legal-text">
+                            <p>Autorizo a <strong>Rocky Point Raiders MC</strong> a tomar fotografías y/o grabaciones de video en las que aparezca durante rodadas, reuniones, eventos y demás actividades del club, así como a utilizarlas con fines de difusión, promoción de eventos, publicación en redes sociales oficiales del club, página web, galería interna y materiales conmemorativos.</p>
+                            <p>Renuncio a cualquier reclamación por uso de mi imagen en este contexto, siempre que tal uso sea respetuoso, ético y vinculado a la actividad biker del club.</p>
+                        </div>
+                        <label class="legal-check">
+                            {{ consent_form.permiso_fotografias|attr:"data-required:true" }}
+                            <span>Autorizo el uso de mi imagen para fines del club.</span>
+                        </label>
+                        {% if consent_form.permiso_fotografias.errors %}<div class="field-error">{{ consent_form.permiso_fotografias.errors|striptags }}</div>{% endif %}
+                    </div>
+
+                </div></div></div>
+            </div>
+
+            <!-- ============ SECCIÓN 9: FIRMA ============ -->
+            <div class="accordion-item {% if error_section == 9 %}has-error is-open{% endif %}" id="seccion-9" data-section="9">
+                <button type="button" class="accordion-head">
+                    <span class="accordion-num">9</span>
+                    <span class="accordion-title">
+                        Firma Digital
+                        <small>Dibuja tu firma para finalizar</small>
+                    </span>
+                    <span class="accordion-status"></span>
+                    <span class="accordion-icon"></span>
+                </button>
+                <div class="accordion-body"><div><div class="accordion-body-inner" style="padding-top:1.5rem;">
+                    <p style="color:var(--muted); font-size:.95rem; margin-bottom:1rem;">
+                        Dibuja tu firma usando el mouse o el dedo (en pantalla táctil). Tu firma será almacenada
+                        como constancia de tu aceptación de los términos del club.
+                    </p>
+
+                    <div class="signature-block">
+                        <div class="signature-wrap">
+                            <canvas id="signature-canvas"></canvas>
+                            <div class="signature-baseline"></div>
+                        </div>
+
+                        {{ firma_form.firma_data }}
+
+                        <div class="signature-actions">
+                            <button type="button" id="signature-clear" class="btn btn-outline btn-sm">Limpiar Firma</button>
+                            <span id="signature-empty-msg" class="signature-empty-msg">Aún no has firmado</span>
+                        </div>
+                        {% if firma_form.firma_data.errors %}
+                            <div class="field-error" style="margin-top:.8rem;">{{ firma_form.firma_data.errors|striptags }}</div>
+                        {% endif %}
+                    </div>
+                </div></div></div>
+            </div>
+
+            <!-- ============ ACCIONES ============ -->
+            <div class="enrollment-actions">
+                <div class="actions-info">
+                    Estás a punto de enviar tu solicitud a <strong>Rocky Point Raiders MC</strong>
+                </div>
+                <div style="display:flex; gap:1rem; flex-wrap:wrap;">
+                    <a href="{% url 'core:dashboard' %}" class="btn btn-outline">Cancelar</a>
+                    <button type="submit" class="btn btn-primary">Enviar Inscripción</button>
+                </div>
+            </div>
+        </form>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/enrollment.js' %}"></script>
+{% endblock %}

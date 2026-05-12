@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+{% block title %}{{ image.title }} · Galería{% endblock %}
+
+{% block content %}
+<section class="profile-hero" style="padding-bottom:1rem;">
+    <div class="container">
+        <a href="{% if image.is_public %}{% url 'gallery:public' %}{% else %}{% url 'gallery:private' %}{% endif %}"
+           style="font-family:var(--font-mono); font-size:.75rem; letter-spacing:.3em; text-transform:uppercase; color:var(--muted);">
+            ← Volver a galería
+        </a>
+    </div>
+</section>
+
+<section class="section" style="padding-top:1rem;">
+    <div class="container">
+        <div class="grid grid-2" style="gap:3rem; align-items:start;">
+            <div style="background:var(--gray-dark); border:1px solid var(--gray-line); border-radius:var(--radius); overflow:hidden;">
+                <img src="{{ image.image.url }}" alt="{{ image.title }}" style="width:100%; display:block;">
+            </div>
+
+            <div>
+                <div class="hero-slogan" style="margin-bottom:.5rem;">— {{ image.get_category_display|upper }} —</div>
+                <h1 style="margin-bottom:1rem;">{{ image.title }}</h1>
+                {% if not image.is_public %}<span class="badge badge-biker">Privada</span>{% else %}<span class="badge badge-user">Pública</span>{% endif %}
+
+                {% if image.description %}
+                <p style="margin-top:2rem; font-size:1.05rem;">{{ image.description|linebreaks }}</p>
+                {% endif %}
+
+                <dl class="profile-info" style="display:grid; grid-template-columns:160px 1fr; gap:1rem; margin-top:2rem;">
+                    <dt style="font-family:var(--font-mono); font-size:.7rem; text-transform:uppercase; letter-spacing:.22em; color:var(--muted);">Subida por</dt>
+                    <dd>{{ image.uploaded_by.username|default:"Club" }}</dd>
+                    <dt style="font-family:var(--font-mono); font-size:.7rem; text-transform:uppercase; letter-spacing:.22em; color:var(--muted);">Fecha</dt>
+                    <dd>{{ image.uploaded_at|date:"d M Y" }}</dd>
+                </dl>
+
+                {% if user.is_admin_role %}
+                <div style="margin-top:2rem;">
+                    <a href="{% url 'gallery:image_delete' image.pk %}" class="btn btn-danger btn-sm">Eliminar imagen</a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

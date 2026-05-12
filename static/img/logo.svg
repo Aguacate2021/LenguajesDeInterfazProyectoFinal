@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" width="400" height="400">
+  <defs>
+    <radialGradient id="redGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#D62828"/>
+      <stop offset="60%" stop-color="#B22222"/>
+      <stop offset="100%" stop-color="#7a0f0f"/>
+    </radialGradient>
+    <filter id="rough">
+      <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="3"/>
+      <feDisplacementMap in="SourceGraphic" scale="1.2"/>
+    </filter>
+  </defs>
+
+  <!-- Outer ring -->
+  <circle cx="200" cy="200" r="195" fill="#0D0D0D" stroke="#B22222" stroke-width="4"/>
+  <circle cx="200" cy="200" r="180" fill="none" stroke="#F5F5F5" stroke-width="1.5"/>
+  <circle cx="200" cy="200" r="174" fill="none" stroke="#B22222" stroke-width="0.8"/>
+
+  <!-- Top arc text: ROCKY POINT RAIDERS -->
+  <path id="topArc" d="M 50 200 A 150 150 0 0 1 350 200" fill="none"/>
+  <text font-family="Impact, 'Bebas Neue', sans-serif" font-size="34" fill="#F5F5F5" letter-spacing="6">
+    <textPath href="#topArc" startOffset="50%" text-anchor="middle">ROCKY POINT RAIDERS</textPath>
+  </text>
+
+  <!-- Bottom arc text: MOTORCYCLE CLUB -->
+  <path id="bottomArc" d="M 60 220 A 145 145 0 0 0 340 220" fill="none"/>
+  <text font-family="Impact, 'Bebas Neue', sans-serif" font-size="22" fill="#B22222" letter-spacing="8">
+    <textPath href="#bottomArc" startOffset="50%" text-anchor="middle">★ MOTORCYCLE CLUB ★</textPath>
+  </text>
+
+  <!-- Inner emblem: skull with wings + handlebars stylized -->
+  <g transform="translate(200,200)">
+    <!-- Wings -->
+    <path d="M -120 -10 Q -85 -45 -55 -25 Q -75 -10 -90 5 Q -75 -2 -55 0 Q -85 18 -120 -10 Z"
+          fill="#B22222"/>
+    <path d="M -100 5 Q -75 20 -55 15 Q -80 35 -100 5 Z" fill="#7a0f0f"/>
+    <path d="M 120 -10 Q 85 -45 55 -25 Q 75 -10 90 5 Q 75 -2 55 0 Q 85 18 120 -10 Z"
+          fill="#B22222"/>
+    <path d="M 100 5 Q 75 20 55 15 Q 80 35 100 5 Z" fill="#7a0f0f"/>
+
+    <!-- Skull -->
+    <ellipse cx="0" cy="-15" rx="42" ry="38" fill="#F5F5F5"/>
+    <rect x="-22" y="15" width="44" height="22" rx="3" fill="#F5F5F5"/>
+    <!-- jaw lines -->
+    <line x1="-16" y1="15" x2="-16" y2="37" stroke="#0D0D0D" stroke-width="2"/>
+    <line x1="-6" y1="15" x2="-6" y2="37" stroke="#0D0D0D" stroke-width="2"/>
+    <line x1="4" y1="15" x2="4" y2="37" stroke="#0D0D0D" stroke-width="2"/>
+    <line x1="14" y1="15" x2="14" y2="37" stroke="#0D0D0D" stroke-width="2"/>
+    <!-- eyes -->
+    <ellipse cx="-15" cy="-18" rx="11" ry="13" fill="#0D0D0D"/>
+    <ellipse cx="15" cy="-18" rx="11" ry="13" fill="#0D0D0D"/>
+    <!-- red glow in eyes -->
+    <circle cx="-15" cy="-15" r="4" fill="#D62828"/>
+    <circle cx="15" cy="-15" r="4" fill="#D62828"/>
+    <!-- nose -->
+    <path d="M 0 -5 L -5 8 L 5 8 Z" fill="#0D0D0D"/>
+    <!-- crack -->
+    <path d="M -25 -40 L -18 -25 L -22 -18 L -15 -10" fill="none" stroke="#0D0D0D" stroke-width="1.5"/>
+  </g>
+
+  <!-- Side stars (biker style) -->
+  <g fill="#B22222">
+    <polygon points="40,200 45,210 56,210 47,217 50,228 40,222 30,228 33,217 24,210 35,210"/>
+    <polygon points="360,200 365,210 376,210 367,217 370,228 360,222 350,228 353,217 344,210 355,210"/>
+  </g>
+
+  <!-- Bottom banner: motto -->
+  <g transform="translate(200, 340)">
+    <path d="M -85 -8 L 85 -8 L 80 16 L -80 16 Z" fill="#B22222"/>
+    <path d="M -85 -8 L -75 0 L -85 8" fill="#7a0f0f"/>
+    <path d="M 85 -8 L 75 0 L 85 8" fill="#7a0f0f"/>
+    <text x="0" y="6" text-anchor="middle" font-family="Impact, 'Bebas Neue', sans-serif"
+          font-size="14" fill="#F5F5F5" letter-spacing="3">BORN TO RIDE</text>
+  </g>
+</svg>

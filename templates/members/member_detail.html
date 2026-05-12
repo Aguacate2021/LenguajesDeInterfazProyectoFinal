@@ -1,0 +1,208 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}{{ member.first_name|default:member.username }} · Miembros{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'css/enrollment.css' %}">
+{% endblock %}
+
+{% block content %}
+<section class="profile-hero">
+    <div class="container">
+        <a href="{% url 'members:list' %}" style="font-family:var(--font-mono); font-size:.75rem; letter-spacing:.3em; text-transform:uppercase; color:var(--muted);">← Volver a miembros</a>
+
+        <div class="profile-card" style="margin-top:2rem;">
+            <div>
+                {% if member.profile_image %}
+                    <img src="{{ member.profile_image.url }}" alt="{{ member.username }}" class="profile-photo">
+                {% else %}
+                    <div class="profile-photo-placeholder">{{ member.username|first|upper }}</div>
+                {% endif %}
+                {% if is_owner %}
+                <a href="{% url 'users:profile_edit' %}" class="btn btn-outline btn-block btn-sm mt-2">Editar mi perfil</a>
+                {% endif %}
+            </div>
+
+            <div class="profile-info">
+                <div class="hero-slogan" style="margin-bottom:.5rem;">— MIEMBRO OFICIAL —</div>
+                <h1 style="margin-bottom:.3rem;">
+                    {% if member.first_name or member.last_name %}{{ member.first_name }} {{ member.last_name }}{% else %}{{ member.username }}{% endif %}
+                </h1>
+                <div style="font-family:var(--font-mono); color:var(--muted); letter-spacing:.2em; text-transform:uppercase; font-size:.85rem; margin-bottom:1rem;">
+                    @{{ member.username }}
+                </div>
+
+                <span class="badge badge-biker" style="display:inline-block; margin-bottom:1rem;">Motociclista aprobado</span>
+
+                {% if member.bio %}
+                <p style="font-size:1.05rem; margin-top:1rem;">{{ member.bio|linebreaks }}</p>
+                {% endif %}
+
+                <dl>
+                    {% if member.motorcycle %}
+                    <dt>Motocicleta</dt><dd>{{ member.motorcycle }}</dd>
+                    {% endif %}
+                    {% if member.displacement %}
+                    <dt>Cilindrada</dt><dd>{{ member.displacement }}</dd>
+                    {% endif %}
+                    {% if member.city %}
+                    <dt>Ciudad</dt><dd>{{ member.city }}</dd>
+                    {% endif %}
+                    <dt>Años en el club</dt><dd>{{ member.years_in_club }}</dd>
+                    <dt>Miembro desde</dt><dd>{{ member.date_joined|date:"M Y" }}</dd>
+                </dl>
+            </div>
+        </div>
+    </div>
+</section>
+
+{# ============================================================ #}
+{# INFO COMPLETA DE INSCRIPCIÓN - solo visible si tiene permiso  #}
+{# ============================================================ #}
+
+{% if can_view_enrollment and enrollment %}
+<section class="section" style="padding-top:2rem;">
+    <div class="container" style="max-width:1000px;">
+
+        <div class="flex-between mb-4">
+            <h2 class="section-title" style="margin-bottom:0;">Información del Motociclista</h2>
+            <span style="font-family:var(--font-mono); font-size:.72rem; letter-spacing:.22em; text-transform:uppercase; color:var(--muted);">
+                🔒 Solo visible para miembros del club
+            </span>
+        </div>
+
+        <!-- 1. Datos personales -->
+        <div class="detail-section">
+            <h3>Datos Personales</h3>
+            <div class="detail-grid">
+                <div class="detail-item"><div class="detail-label">Nombre completo</div><div class="detail-value">{{ enrollment.perfil.nombres }} {{ enrollment.perfil.apellidos }}</div></div>
+                <div class="detail-item"><div class="detail-label">Documento</div><div class="detail-value">{{ enrollment.perfil.documento }}</div></div>
+                <div class="detail-item"><div class="detail-label">Sexo</div><div class="detail-value">{{ enrollment.perfil.get_sexo_display }}</div></div>
+                <div class="detail-item"><div class="detail-label">Edad</div><div class="detail-value">{{ enrollment.perfil.edad }} años</div></div>
+                <div class="detail-item"><div class="detail-label">Fecha de nacimiento</div><div class="detail-value">{{ enrollment.perfil.fecha_nacimiento|date:"d M Y" }}</div></div>
+                <div class="detail-item"><div class="detail-label">Origen</div><div class="detail-value">{{ enrollment.perfil.lugar_nacimiento }}, {{ enrollment.perfil.pais_nacimiento }}</div></div>
+            </div>
+        </div>
+
+        <!-- 2. Profesional -->
+        <div class="detail-section">
+            <h3>Profesional</h3>
+            <div class="detail-grid">
+                <div class="detail-item"><div class="detail-label">Ocupación</div><div class="detail-value">{{ enrollment.perfil.ocupacion }}</div></div>
+                <div class="detail-item"><div class="detail-label">Teléfono trabajo</div><div class="detail-value">{{ enrollment.perfil.telefono_trabajo|default:"—" }}</div></div>
+                <div class="detail-item"><div class="detail-label">Correo trabajo</div><div class="detail-value">{{ enrollment.perfil.correo_trabajo|default:"—" }}</div></div>
+                {% if enrollment.perfil.comentarios_profesionales %}
+                <div class="detail-item" style="grid-column:1/-1;"><div class="detail-label">Comentarios</div><div class="detail-value">{{ enrollment.perfil.comentarios_profesionales|linebreaks }}</div></div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- 3. Contacto -->
+        <div class="detail-section">
+            <h3>Contacto</h3>
+            <div class="detail-grid">
+                <div class="detail-item" style="grid-column:1/-1;"><div class="detail-label">Dirección</div><div class="detail-value">{{ enrollment.perfil.direccion }}, {{ enrollment.perfil.barrio }}</div></div>
+                <div class="detail-item"><div class="detail-label">Ciudad</div><div class="detail-value">{{ enrollment.perfil.ciudad }}, {{ enrollment.perfil.pais_residencia }}</div></div>
+                <div class="detail-item"><div class="detail-label">CP</div><div class="detail-value">{{ enrollment.perfil.codigo_postal }}</div></div>
+                <div class="detail-item"><div class="detail-label">Teléfono móvil</div><div class="detail-value">{{ enrollment.perfil.telefono_movil }}</div></div>
+                <div class="detail-item"><div class="detail-label">Teléfono casa</div><div class="detail-value">{{ enrollment.perfil.telefono_casa|default:"—" }}</div></div>
+                <div class="detail-item"><div class="detail-label">Correo</div><div class="detail-value">{{ enrollment.perfil.correo_personal }}</div></div>
+            </div>
+        </div>
+
+        <!-- 4. Salud -->
+        <div class="detail-section">
+            <h3>Información Médica</h3>
+            <div class="detail-grid">
+                <div class="detail-item"><div class="detail-label">Grupo sanguíneo</div><div class="detail-value"><strong style="color:var(--red); font-size:1.3rem;">{{ enrollment.salud.grupo_sanguineo }}</strong></div></div>
+                <div class="detail-item"><div class="detail-label">Alergias</div><div class="detail-value">{% if enrollment.salud.es_alergico == 'si' %}{{ enrollment.salud.alergias_detalle }}{% else %}Ninguna{% endif %}</div></div>
+                <div class="detail-item"><div class="detail-label">Padecimientos</div><div class="detail-value">{% if enrollment.salud.padecimiento_fisico == 'si' %}{{ enrollment.salud.padecimiento_detalle }}{% else %}Ninguno{% endif %}</div></div>
+                <div class="detail-item"><div class="detail-label">Tratamiento</div><div class="detail-value">{% if enrollment.salud.bajo_tratamiento == 'si' %}{{ enrollment.salud.tratamiento_detalle }}{% else %}No{% endif %}</div></div>
+                <div class="detail-item"><div class="detail-label">Medicamentos</div><div class="detail-value">{% if enrollment.salud.toma_medicamentos == 'si' %}{{ enrollment.salud.medicamentos_suministro }}{% else %}No{% endif %}</div></div>
+                <div class="detail-item"><div class="detail-label">Seguro médico</div><div class="detail-value">{% if enrollment.salud.seguro_medico == 'si' %}{{ enrollment.salud.seguro_detalle }}{% else %}No{% endif %}</div></div>
+            </div>
+        </div>
+
+        <!-- 5. Emergencia -->
+        <div class="detail-section">
+            <h3>Contactos de Emergencia</h3>
+            <div style="font-family:var(--font-mono); font-size:.72rem; letter-spacing:.22em; text-transform:uppercase; color:var(--red); margin-bottom:.8rem;">Contacto principal</div>
+            <div class="detail-grid" style="margin-bottom:1.5rem;">
+                <div class="detail-item"><div class="detail-label">Nombre</div><div class="detail-value">{{ enrollment.emergencia.c1_nombres }} {{ enrollment.emergencia.c1_apellidos }}</div></div>
+                <div class="detail-item"><div class="detail-label">Parentesco</div><div class="detail-value">{{ enrollment.emergencia.c1_parentesco }}</div></div>
+                <div class="detail-item"><div class="detail-label">Teléfono</div><div class="detail-value"><strong>{{ enrollment.emergencia.c1_telefono }}</strong></div></div>
+                <div class="detail-item" style="grid-column:1/-1;"><div class="detail-label">Dirección</div><div class="detail-value">{{ enrollment.emergencia.c1_direccion }}, {{ enrollment.emergencia.c1_barrio }}, {{ enrollment.emergencia.c1_ciudad }}</div></div>
+            </div>
+            <div style="font-family:var(--font-mono); font-size:.72rem; letter-spacing:.22em; text-transform:uppercase; color:var(--red); margin-bottom:.8rem;">Contacto alternativo</div>
+            <div class="detail-grid">
+                <div class="detail-item"><div class="detail-label">Nombre</div><div class="detail-value">{{ enrollment.emergencia.c2_nombres }} {{ enrollment.emergencia.c2_apellidos }}</div></div>
+                <div class="detail-item"><div class="detail-label">Teléfono</div><div class="detail-value">{{ enrollment.emergencia.c2_telefono }}</div></div>
+            </div>
+        </div>
+
+        <!-- 6. Vehículo -->
+        <div class="detail-section">
+            <h3>Moto y Vehículo</h3>
+            <div class="detail-grid">
+                <div class="detail-item"><div class="detail-label">Moto</div><div class="detail-value"><strong>{{ enrollment.vehiculo.moto_modelo }}</strong> · placa {{ enrollment.vehiculo.moto_placa }}</div></div>
+                {% if enrollment.vehiculo.vehiculo_modelo %}
+                <div class="detail-item"><div class="detail-label">Vehículo</div><div class="detail-value">{{ enrollment.vehiculo.vehiculo_modelo }} · placa {{ enrollment.vehiculo.vehiculo_placa }}</div></div>
+                {% endif %}
+            </div>
+        </div>
+
+        {% if user.is_admin_role %}
+        <!-- 7. Documentos (solo admin) -->
+        <div class="detail-section">
+            <h3>Documentos</h3>
+            <div class="detail-grid">
+                {% if enrollment.documentos.tarjeta_propiedad %}
+                <div class="detail-item"><div class="detail-label">Tarjeta de propiedad</div>
+                    <a href="{{ enrollment.documentos.tarjeta_propiedad.url }}" target="_blank" class="btn btn-outline btn-sm" style="margin-top:.3rem;">📄 Ver</a></div>
+                {% endif %}
+                {% if enrollment.documentos.soat %}
+                <div class="detail-item"><div class="detail-label">SOAT</div>
+                    <a href="{{ enrollment.documentos.soat.url }}" target="_blank" class="btn btn-outline btn-sm" style="margin-top:.3rem;">📄 Ver</a></div>
+                {% endif %}
+                {% if enrollment.documentos.tecnomecanica %}
+                <div class="detail-item"><div class="detail-label">Tecnomecánica</div>
+                    <a href="{{ enrollment.documentos.tecnomecanica.url }}" target="_blank" class="btn btn-outline btn-sm" style="margin-top:.3rem;">📄 Ver</a></div>
+                {% endif %}
+                {% if enrollment.documentos.manifiesto_importacion %}
+                <div class="detail-item"><div class="detail-label">Manifiesto</div>
+                    <a href="{{ enrollment.documentos.manifiesto_importacion.url }}" target="_blank" class="btn btn-outline btn-sm" style="margin-top:.3rem;">📄 Ver</a></div>
+                {% endif %}
+                {% if enrollment.documentos.identificacion %}
+                <div class="detail-item"><div class="detail-label">Identificación</div>
+                    <a href="{{ enrollment.documentos.identificacion.url }}" target="_blank" class="btn btn-outline btn-sm" style="margin-top:.3rem;">📄 Ver</a></div>
+                {% endif %}
+            </div>
+        </div>
+        {% endif %}
+
+    </div>
+</section>
+
+{# Si no tiene permiso, mostrar bloqueo #}
+{% elif not is_owner %}
+<section class="section">
+    <div class="container" style="max-width:700px;">
+        <div style="background:var(--gray-dark); border:1px solid var(--gray-line); padding:2.5rem; border-radius:var(--radius); text-align:center;">
+            <div style="font-size:2.5rem; color:var(--red); margin-bottom:1rem; opacity:.7;">🔒</div>
+            <div class="hero-slogan" style="margin-bottom:.5rem;">— CONTENIDO EXCLUSIVO —</div>
+            <h3>Información reservada</h3>
+            <p style="color:var(--muted); margin-top:1rem;">
+                La información detallada de este motociclista es visible únicamente para
+                miembros aprobados del club.
+            </p>
+            {% if not user.is_authenticated %}
+                <a href="{% url 'users:login' %}" class="btn btn-primary mt-2">Iniciar sesión</a>
+            {% elif user.role == 'user' %}
+                <a href="{% url 'enrollment:form' %}" class="btn btn-primary mt-2">Solicitar ingreso al club</a>
+            {% endif %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+{% endblock %}

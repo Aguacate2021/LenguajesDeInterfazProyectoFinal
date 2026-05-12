@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+{% block title %}Galería Privada · RPR MC{% endblock %}
+
+{% block content %}
+<section class="profile-hero">
+    <div class="container">
+        <div class="flex-between">
+            <div>
+                <div class="hero-slogan">— CONTENIDO EXCLUSIVO —</div>
+                <h1>Galería <span style="color:var(--red); font-style:italic;">Interna</span></h1>
+                <p style="max-width:600px;">Eventos privados, rutas internas y momentos solo para la hermandad.</p>
+            </div>
+            <a href="{% url 'gallery:upload' %}" class="btn btn-primary">+ Subir Imagen</a>
+        </div>
+    </div>
+</section>
+
+<section class="section">
+    <div class="container">
+        {% if images %}
+        <div class="gallery-grid">
+            {% for img in images %}
+            <a href="{% url 'gallery:image_detail' img.pk %}" class="gallery-item {% if forloop.counter|divisibleby:5 %}large{% endif %}">
+                <img src="{{ img.image.url }}" alt="{{ img.title }}">
+                <div class="gallery-caption">
+                    <h4>{{ img.title }}</h4>
+                    <p>{{ img.get_category_display }} · {{ img.uploaded_by.username|default:"Club" }}</p>
+                </div>
+            </a>
+            {% endfor %}
+        </div>
+        {% else %}
+            <div class="empty-state">
+                <div class="icon">🔒</div>
+                Aún no hay contenido privado. Sé el primero en subir.
+                <div style="margin-top:1rem;"><a href="{% url 'gallery:upload' %}" class="btn btn-primary">Subir Imagen</a></div>
+            </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

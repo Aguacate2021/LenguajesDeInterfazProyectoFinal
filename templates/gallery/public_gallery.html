@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Galería · RPR MC{% endblock %}
+
+{% block content %}
+<section class="profile-hero">
+    <div class="container">
+        <div class="flex-between">
+            <div>
+                <div class="hero-slogan">— CARRETERA & ACERO —</div>
+                <h1>Galería</h1>
+                <p style="max-width:600px;">Imágenes públicas del club: motos, rodadas y momentos de hermandad.</p>
+            </div>
+            {% if user.is_biker or user.is_admin_role %}
+                <a href="{% url 'gallery:upload' %}" class="btn btn-primary">+ Subir Imagen</a>
+            {% endif %}
+        </div>
+    </div>
+</section>
+
+<section class="section">
+    <div class="container">
+        {% if user.is_biker or user.is_admin_role %}
+        <div style="margin-bottom:2rem; padding:1rem 1.5rem; background:var(--gray-dark); border-left:3px solid var(--red); border-radius:var(--radius);">
+            <strong>Tienes acceso a contenido privado.</strong>
+            <a href="{% url 'gallery:private' %}" style="color:var(--red); margin-left:.5rem;">Ver galería interna →</a>
+        </div>
+        {% endif %}
+
+        {% if images %}
+        <div class="gallery-grid">
+            {% for img in images %}
+            <a href="{% url 'gallery:image_detail' img.pk %}" class="gallery-item {% if forloop.counter|divisibleby:7 %}large{% endif %}">
+                <img src="{{ img.image.url }}" alt="{{ img.title }}">
+                <div class="gallery-caption">
+                    <h4>{{ img.title }}</h4>
+                    <p>{{ img.get_category_display }}</p>
+                </div>
+            </a>
+            {% endfor %}
+        </div>
+        {% else %}
+            <div class="empty-state">
+                <div class="icon">📸</div>
+                Aún no hay imágenes públicas.
+            </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

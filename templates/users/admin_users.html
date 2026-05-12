@@ -1,0 +1,65 @@
+{% extends 'base.html' %}
+{% block title %}Gestión de Usuarios · Admin{% endblock %}
+
+{% block content %}
+<section class="dashboard">
+    <div class="container">
+        <div class="dashboard-header">
+            <div class="dashboard-greeting">— GESTIÓN —</div>
+            <h1>Usuarios del Club</h1>
+            <p style="color:var(--muted);">Aprueba motociclistas y administra cuentas.</p>
+        </div>
+
+        <div class="table-wrap">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Usuario</th><th>Email</th><th>Rol</th><th>Estado</th>
+                        <th>Registro</th><th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                {% for u in users %}
+                    <tr>
+                        <td>
+                            <strong>{{ u.username }}</strong>
+                            {% if u.first_name or u.last_name %}
+                                <div style="color:var(--muted); font-size:.85rem;">{{ u.first_name }} {{ u.last_name }}</div>
+                            {% endif %}
+                        </td>
+                        <td>{{ u.email }}</td>
+                        <td><span class="badge {{ u.get_role_display_badge }}">{{ u.get_role_display }}</span></td>
+                        <td>
+                            {% if u.is_active %}
+                                {% if u.role == 'biker' and not u.is_approved %}
+                                    <span class="badge badge-pending">Pendiente</span>
+                                {% else %}
+                                    <span style="color:#4caf50;">● Activo</span>
+                                {% endif %}
+                            {% else %}
+                                <span style="color:var(--muted);">○ Inactivo</span>
+                            {% endif %}
+                        </td>
+                        <td style="font-family:var(--font-mono); font-size:.8rem; color:var(--muted);">
+                            {{ u.date_joined|date:"d/m/Y" }}
+                        </td>
+                        <td style="white-space:nowrap;">
+                            {% if u.role == 'biker' and not u.is_approved %}
+                                <a href="{% url 'users:approve_biker' u.pk %}" class="btn btn-primary btn-sm">Aprobar</a>
+                            {% endif %}
+                            <a href="{% url 'users:admin_user_edit' u.pk %}" class="btn btn-outline btn-sm">Editar</a>
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr><td colspan="6" style="text-align:center; padding:3rem;">Sin usuarios.</td></tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <div style="margin-top:2rem;">
+            <a href="{% url 'core:dashboard' %}" class="btn btn-ghost">← Dashboard</a>
+        </div>
+    </div>
+</section>
+{% endblock %}
