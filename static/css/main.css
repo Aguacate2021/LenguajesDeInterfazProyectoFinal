@@ -10,9 +10,9 @@
     --gray-dark: #1E1E1E;
     --gray-mid: #2A2A2A;
     --gray-line: #333333;
-    --red: #B22222;
-    --red-hover: #D62828;
-    --red-glow: rgba(214, 40, 40, 0.45);
+    --red: #b2ad22;
+    --red-hover: #f9fc25;
+    --red-glow: rgba(211, 214, 40, 0.45);
     --bone: #F5F5F5;
     --muted: #8A8A8A;
 
@@ -570,7 +570,7 @@ a:hover { color: var(--red-hover); }
 .form-control:focus {
     outline: none;
     border-color: var(--red);
-    box-shadow: 0 0 0 3px rgba(178, 34, 34, 0.18);
+    box-shadow: 0 0 0 3px rgba(178, 176, 34, 0.18);
 }
 textarea.form-control { resize: vertical; min-height: 100px; font-family: var(--font-body); }
 select.form-control { cursor: pointer; }
@@ -624,7 +624,7 @@ select.form-control { cursor: pointer; }
     position: absolute;
     inset: 0;
     background:
-        radial-gradient(circle at 30% 20%, rgba(178, 34, 34, 0.12) 0%, transparent 50%),
+        radial-gradient(circle at 30% 20%, rgba(171, 178, 34, 0.12) 0%, transparent 50%),
         radial-gradient(circle at 70% 80%, rgba(178, 34, 34, 0.08) 0%, transparent 50%);
     pointer-events: none;
 }

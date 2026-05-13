@@ -6,8 +6,8 @@
     min-height: 100vh;
     padding: 120px 0 5rem;
     background:
-        radial-gradient(circle at 80% 0%, rgba(178, 34, 34, 0.08) 0%, transparent 40%),
-        radial-gradient(circle at 0% 100%, rgba(178, 34, 34, 0.06) 0%, transparent 40%),
+        radial-gradient(circle at 80% 0%, rgba(178, 171, 34, 0.08) 0%, transparent 40%),
+        radial-gradient(circle at 0% 100%, rgba(168, 178, 34, 0.06) 0%, transparent 40%),
         var(--black);
 }
 
@@ -252,7 +252,7 @@
 .field-group textarea:focus {
     outline: none;
     border-color: var(--red);
-    box-shadow: 0 0 0 3px rgba(178, 34, 34, 0.15);
+    box-shadow: 0 0 0 3px rgba(178, 178, 34, 0.15);
 }
 .field-group input::placeholder,
 .field-group textarea::placeholder { color: rgba(245, 245, 245, .25); }
